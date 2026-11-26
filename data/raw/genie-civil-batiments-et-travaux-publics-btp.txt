@@ -39,7 +39,7 @@ programmation avancée
 soft skills
 
 Cycle Ingénieur (S5 à S10)
-• Structures &amp; matériaux : béton armé, béton précontraint, construction métallique,
+• Structures & matériaux : béton armé, béton précontraint, construction métallique,
 géologie de l’ingénieur, matériaux de construction
 • Infrastructures : routes, ponts, géotechnique, topographie, urbanisme, impact sur
 l’environnement
@@ -48,7 +48,7 @@ des ressources en eau et ouvrages hydrauliques
 • Outils et logiciels : BIM, modélisation, dimensionnement, SIG
 • Modules transversaux : gestion des projets, marchés publics, entrepreneuriat,
 droit, machine learning, intelligence artificielle
-• Stages, projets de fin d’année, soft skills &amp; communication
+• Stages, projets de fin d’année, soft skills & communication
 
 Débouchés Professionnels
 Les ingénieurs formés en Génie Civil & BTP à l’EMSI bénéficient d’une forte employabilité et accèdent à des postes à responsabilités dans les secteurs de la construction, de l’aménagement urbain et des infrastructures durables.
@@ -72,7 +72,7 @@ Hydraulique & Environnement
 
 Méthodes & Exécution
 • Ingénieur méthodes d’exécution
-• Ingénieur planification &amp; suivi de chantier
+• Ingénieur planification & suivi de chantier
 • Responsable qualité en phase travaux
 
 Bâtiment Intelligent & BIM
@@ -110,46 +110,3 @@ Vous rêvez de bâtir des ouvrages qui marquent durablement les paysages urbains
 et répondent aux défis du futur ?
 Intégrez la filière Génie Civil et BTP de l’EMSI et devenez un ingénieur innovant,
 responsable et connecté aux enjeux de demain.
-
-Témoignages d'Anciens Étudiants (Génie Civil et BTP)
-Cette section regroupe des retours d'expérience de diplômés du programme Génie Civil et BTP.
-
-Témoignage 1 : Youssef ETTASSI
-Texte du témoignage :
-« Mon passage à l'EMSI a été une étape clé de mon parcours. Grâce à une formation alliant excellence académique et application pratique, j'ai acquis les compétences techniques et la rigueur nécessaires pour évoluer en tant qu'Ingénieur travaux chez Autoroutes du Maroc. Le Career Center de l'EMSI a également joué un rôle déterminant en me permettant de rejoindre l'association ALEMSIR, qui favorise l'échange entre les alumni et les étudiants en quête d'opportunités professionnelles. Aujourd'hui, je mets à profit ces acquis pour contribuer au développement des infrastructures autoroutières avec professionnalisme et innovation. »
-
-Nom : Youssef ETTASSI
-
-Formation / Promotion : Lauréat Génie Civil et BTP, Promotion 2021
-
-Poste actuel : Ingénieur Travaux chez AUTOROUTES DU MAROC
-
-Témoignage 2 : Safae EL MOUKHTARI
-Texte du témoignage :
-« Je suis extrêmement fière et heureuse d'avoir effectué mes études supérieures dans cet établissement. Ici, j'ai acquis des compétences grâce au corps enseignant. Chaque professeur possède une grande capacité d'écoute. Grâce à eux, je n'ai jamais baissé les bras. Je considère l'EMSI comme ma deuxième famille, car pendant 5 ans j'ai été considérée comme une personne à part entière et non comme un simple dossier scolaire. Mon passage à l'EMSI m'aura permis de grandir et de devenir assez forte pour gérer mon avenir et c'est grâce à cette formation que j'occupe le poste Ingénieur de Projets chez Jacobs Engineering. »
-
-Nom : Safae EL MOUKHTARI
-
-Formation / Promotion : Lauréate Génie Civil et BTP, Promotion 2017
-
-Poste actuel : Ingénieur de Projets chez JESA
-
-Témoignage 3 : Ossama NISSOUL
-Texte du témoignage :
-« Mon passage à l'EMSI en génie civil a été une expérience inoubliable, alliant exigence académique, projets concrets et belles rencontres. Grâce à des enseignants passionnés et un cadre stimulant, j'ai développé des compétences solides qui me servent chaque jour. Les défis relevés, les moments de partage avec mes camarades et l'esprit d'innovation qui règne ici ont marqué mon parcours bien au-delà des études. Je garde un profond attachement à cette école qui a joué un rôle clé dans mon épanouissement personnel et professionnel. Merci pour ces belles années ! »
-
-Nom : Ossama NISSOUL
-
-Formation / Promotion : Lauréat Génie Civil et BTP, Promotion 2018
-
-Poste actuel : Chef de Projet chez MACSTEEL
-
-Témoignage 4 : Mariyam OUAZZA
-Texte du témoignage :
-« Cette formation enrichissante m'a permis d'acquérir des bases solides en ingénierie, de développer mes compétences techniques et m'a également ouvert les portes d'une double diplomation à l'Université de Lorraine en Structures, Matériaux et Energétique du bâtiment. Aujourd'hui, j'occupe le poste d'ingénieur qualité au sein de l'une des plus grandes entreprises de construction au Maroc, où je suis chargée de garantir la conformité des projets aux normes de qualité et de sécurité et d'assurer une amélioration continue pour garantir l'excellence opérationnelle. Je mesure chaque jour l'impact positif de ma formation, qui m'a apporté des connaissances techniques précieuses, mais aussi une ouverture d'esprit et une capacité à relever les défis dans le monde professionnel. Je suis fière de ce parcours et reconnaissante envers ces institutions qui ont joué un rôle clé dans mon évolution. »
-
-Nom : Mariyam OUAZZA
-
-Formation / Promotion : Lauréate Génie Civil et BTP, Promotion 2024, Double diplômée à l'Université de Lorraine
-
-Poste actuel : Ingénieur Qualité chez JET CONTRACTORS

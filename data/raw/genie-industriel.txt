@@ -40,13 +40,13 @@ Années préparatoires (S1 à S4)
 • Compétences transversales : communication, langues, soft skills
 
 Cycle d’Ingénieur (S5 à S10)
-• Production &amp; Supply Chain : Lean Management, ERP, MES, Maintenance
+• Production & Supply Chain : Lean Management, ERP, MES, Maintenance
 • Automatisation : Automatismes, supervision, électronique embarquée
-• Simulation &amp; Modélisation : Arena, Matlab, 3D Experience
+• Simulation & Modélisation : Arena, Matlab, 3D Experience
 • Transformation digitale : IoT, IA industrielle, Industrie 4.0
-• Projets &amp; stages : PFA (projet de fin d’année), PFE (projet de fin d’études),
+• Projets & stages : PFA (projet de fin d’année), PFE (projet de fin d’études),
 stages d’été
-• Soft &amp; Digital Skills : Communication, Entrepreneuriat, Employabilité,
+• Soft & Digital Skills : Communication, Entrepreneuriat, Employabilité,
 Management de projet
 
 Débouchés Professionnels
@@ -71,7 +71,7 @@ Automatisation & Supervision
 Transformation Digitale & Innovation
 • Chef de projet digital industriel
 • Consultant en industrie 4.0
-• Ingénieur R&amp;D / Smart Factory
+• Ingénieur R&D / Smart Factory
 
 Management & Entrepreneuriat
 • Chef de projet industriel
@@ -107,46 +107,3 @@ Ouverture à l’international : échanges, double diplomation, mobilité
 Pilotez la performance industrielle de demain
 Prêt à bâtir l’industrie intelligente et durable de demain ?
 Intégrez la filière Génie Industriel de l’EMSI et développez une expertise recherchée dans l’automatisation, le lean management, la logistique et la transformation digitale.
-
-Témoignages d'Anciens Étudiants (Génie Industriel)
-Cette section regroupe des retours d'expérience de diplômés du programme Génie Industriel.
-
-Témoignage 1 : Marwane RHOUNI
-Texte du témoignage :
-« La formation au sein de l'Ecole Marocaine des Sciences de l'Ingénieur, est complète et polyvalente, assurée par des professeurs et docteurs compétents et soucieux d'apporter des encadrements et formations de qualité. Elle représente par ailleurs un moyen d'accès au marché du travail, qui est en constante recherche de profil ayant une formation adaptée au besoin du marché, mais aussi disposant d'expériences illustrées dans les différents stage réalisés au cours même des études. De plus l'EMSI met aussi à disposition de ses étudiants un large choix d'activités para universitaires qui permettent aux étudiants de s'épanouir davantage au sein de leur école. »
-
-Nom : Marwane RHOUNI
-
-Formation / Promotion : Ingénieur Génie Industriel - EMSI Rabat Promotion 2017
-
-Poste actuel : Administration & Audit Manager at Kromberg & Schubert
-
-Témoignage 2 : Safae MOUSSA LAACHIRI
-Texte du témoignage :
-« J'ai acquis une solide formation en Génie Industriel à l'EMSI. Cette base m'a permis de décrocher mon premier emploi lors d'un forum d'entreprise organisé par l'EMSI. Aujourd'hui, je mets en œuvre des solutions Lean pour optimiser la performance des processus et promouvoir une culture d'amélioration continue au sein de YAZAKI. Ce parcours m'a enseigné que l'ingénierie ne se limite pas aux aspects techniques, mais repose aussi sur le leadership, la collaboration et la capacité à inspirer le changement. À ceux qui aspirent à suivre un chemin similaire, je conseille de rester curieux, de toujours chercher à apprendre et de s'impliquer activement dans la transformation des organisations vers plus d'efficience et de compétitivité. »
-
-Nom : Safae MOUSSA LAACHIRI
-
-Formation / Promotion : Lauréate Génie Industriel, Promotion 2018
-
-Poste actuel : Ingénieur en Amélioration Continue chez Yazaki
-
-Témoignage 3 : Loubna CHALKHANE
-Texte du témoignage :
-« Mon expérience chez Vinci Energies en tant qu'Ingénieur R&D en Industrie 4.0 et transformation digitale a été extrêmement enrichissante. Après un stage de fin d'études en Intelligence Artificielle, j'ai eu l'opportunité d'évoluer au sein d'une équipe innovante, où j'ai pu appliquer et approfondir mes compétences en Génie Industriel. Ce parcours m'a permis de contribuer à des projets à fort impact tout en développant une expertise pointue dans la digitalisation industrielle. »
-
-Nom : Loubna CHALKHANE
-
-Formation / Promotion : Lauréate Génie Industriel, Promotion 2024
-
-Poste actuel : Ingénieur R&D en Industrie 4.0 et transformation digitale chez VINCI ENERGIES
-
-Témoignage 4 : Chouaib HLIB
-Texte du témoignage :
-« J'ai choisi le Génie Industriel en visant une carrière alliant la mécanique et l'électricité. Cependant, c'est la maintenance qui a véritablement éveillé ma passion. J'ai rapidement compris que pour exceller il était essentiel d'acquérir des bases techniques solides. Je suis convaincu que mon choix au sein de l'EMSI était le bon. Il m'a permis d'acquérir à la fois des compétences techniques et managériales, tout en nourrissant ma passion pour la gestion de la maintenance. Je suis enthousiaste quant à l'avenir et prêt à relever de nouveaux défis dans ce domaine en constante évolution. »
-
-Nom : Chouaib HLIB
-
-Formation / Promotion : Lauréat Génie Industriel, Promotion 2021
-
-Poste actuel : Mechanical Unit Manager chez SIANA (JV Oncf/Sncf)

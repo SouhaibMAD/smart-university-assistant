@@ -28,7 +28,7 @@ Ingénierie & Corporate Finance
 
 Actuariat & Finance
 • Modélisation actuarielle, calcul stochastique
-• Gestion des risques en assurance &amp; finance
+• Gestion des risques en assurance & finance
 • Data science, IA, analyse prédictive
 • Régulation financière et conformité
 
@@ -69,7 +69,7 @@ Option Ingénierie et Corporate Finance
 – Audit, fiscalité & consolidation IFRS
 – Économie & marchés financiers
 – Gouvernance, RH & conduite du changement
-– Data science, machine learning &amp; IA pour la finance
+– Data science, machine learning & IA pour la finance
 – Fintech, blockchain & technologies financières
 – Statistiques financières & calcul stochastique
 – Compétences linguistiques & communication financière
@@ -83,11 +83,11 @@ Option Actuariat et Finance
 – Comptabilité des assurances & fiscalité entreprise
 – Théories des marchés, régulation & optimisation de portefeuille
 – Audit, contrôle & analyse chartiste
-– Business intelligence, scoring &amp; prédiction financière
+– Business intelligence, scoring & prédiction financière
 – Fintech, blockchain & outils numériques
 – Analyse de données & intelligence artificielle
 – Recherche opérationnelle & mathématiques appliquées
-– Communication professionnelle &amp; développement personnel
+– Communication professionnelle & développement personnel
 
 
 Débouchés Professionnels
@@ -143,15 +143,3 @@ Ouverture à l’international : échanges, double diplomation, mobilité
 Donnez un sens stratégique à votre avenir financier
 Prêt à plonger dans l’univers passionnant de la finance moderne ?
 « Rejoignez la nouvelle génération d’ingénieurs financiers en alliant rigueur scientifique et stratégie financière »
-
-Témoignages d'Anciens Étudiants (Génie Financier)
-Témoignage 1 : Salma ASSOUANE
-Texte du témoignage :
-« Je suis extrêmement fière et heureuse d'avoir effectué mes études supérieures dans cet établissement. Ici, j'ai appris énormément de choses grâce au corps enseignant. Chaque professeur possède une grande capacité d'écoute. Grâce à eux, je n'ai jamais baissé les bras. Je considère l'EMSI comme ma deuxième famille, car pendant 5 ans j'ai été considérée comme une personne à part entière et non comme un simple dossier scolaire. Mon passage à l'EMSI m'aura permis de grandir et de devenir assez forte pour gérer mon avenir. »
-
-Nom : Salma ASSOUANE
-
-Formation / Promotion : Lauréate en Génie Financier, Promotion 2021
-
-Poste actuel : Auditrice chez PWC
-

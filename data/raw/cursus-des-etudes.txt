@@ -139,4 +139,3 @@ Nom : UNIVERSITÉ DE LORRAINE
 Type : Université française
 
 Description visuelle : Logo avec un cercle noir contenant deux formes en "U" (une blanche et une jaune). À droite, le texte "UNIVERSITÉ DE LORRAINE" en majuscules noires grasses.
-
