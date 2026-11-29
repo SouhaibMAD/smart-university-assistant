@@ -189,7 +189,10 @@ def ingest_document(
             uploaded_by=uploaded_by,
         )
 
-        db.add(failed_document)
-        db.commit()
+        try:
+            db.add(failed_document)
+            db.commit()
+        except Exception:
+            db.rollback()
 
         raise
