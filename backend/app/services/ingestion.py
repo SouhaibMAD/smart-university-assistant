@@ -57,7 +57,7 @@ def extract_pages(data: bytes, filename: str) -> list[PageText]:
                 if not pages:
                     raise UnreadableDocumentError(
                         "Le PDF ne contient aucun texte extractible. "
-                        "Il est peut-Ãªtre scannÃ©."
+                        "Il est peut-être scanné."
                     )
 
                 return pages
@@ -71,8 +71,8 @@ def extract_pages(data: bytes, filename: str) -> list[PageText]:
 
 
     raise UnreadableDocumentError(
-        f"Format non supportÃ© : {extension or 'inconnu'}. "
-        "Formats acceptÃ©s : PDF et TXT."
+        f"Format non supporté : {extension or 'inconnu'}. "
+        "Formats acceptés : PDF et TXT."
     )
 
 
@@ -97,7 +97,7 @@ def ingest_document(
     if existing is not None:
         if existing.status != "failed":
             raise DuplicateDocumentError(
-                f"Ce document existe dÃ©jÃ  : {filename}"
+                f"Ce document existe déjà : {filename}"
             )
 
         db.delete(existing)
@@ -112,7 +112,7 @@ def ingest_document(
 
     if not drafts:
         raise UnreadableDocumentError(
-            "Aucun chunk exploitable n'a Ã©tÃ© gÃ©nÃ©rÃ©."
+            "Aucun chunk exploitable n'a été généré."
         )
 
     if embed_fn is None:
