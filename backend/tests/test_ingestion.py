@@ -276,3 +276,47 @@ def test_wrong_number_of_embeddings_is_rejected():
     finally:
         cleanup_document(db, data)
         db.close()
+
+
+
+def test_retry_after_failed_ingestion():
+    data = unique_text("Retry ingestion test").encode("utf-8")
+    db = SessionLocal()
+
+    def failing_embeddings(texts):
+        raise RuntimeError("Simulated embedding failure")
+
+    try:
+        with pytest.raises(
+            RuntimeError, match="Simulated embedding failure"
+        ):
+            ingest_document(
+                db,
+                data,
+                "retry_test.txt",
+                None,
+                failing_embeddings,
+            )
+
+        document = ingest_document(
+            db,
+            data,
+            "retry_test.txt",
+            None,
+            fake_embeddings,
+        )
+
+        assert document.status == "ready"
+
+        sha256 = hashlib.sha256(data).hexdigest()
+        count = db.scalar(
+            select(func.count())
+            .select_from(Document)
+            .where(Document.sha256 == sha256)
+        )
+
+        assert count == 1
+
+    finally:
+        cleanup_document(db, data)
+        db.close()

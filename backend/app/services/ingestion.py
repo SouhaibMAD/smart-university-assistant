@@ -92,10 +92,15 @@ def ingest_document(
     existing = db.scalar(
         select(Document).where(Document.sha256 == sha256)
     )
+
     if existing is not None:
-        raise DuplicateDocumentError(
-            f"Ce document existe dÃ©jÃ  : {filename}"
-        )
+        if existing.status != "failed":
+            raise DuplicateDocumentError(
+                f"Ce document existe dÃ©jÃ  : {filename}"
+            )
+
+        db.delete(existing)
+        db.commit()
 
     pages = extract_pages(data, filename)
     drafts = chunk_pages(
