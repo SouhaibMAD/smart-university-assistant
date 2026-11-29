@@ -352,3 +352,32 @@ def test_integrity_error_becomes_duplicate_error(monkeypatch):
     finally:
         cleanup_document(db, data)
         db.close()
+
+
+def test_duplicate_message_has_real_accents():
+    data = unique_text("Accented duplicate test").encode("utf-8")
+    db = SessionLocal()
+
+    try:
+        ingest_document(
+            db,
+            data,
+            "first.txt",
+            None,
+            fake_embeddings,
+        )
+
+        with pytest.raises(DuplicateDocumentError) as exc:
+            ingest_document(
+                db,
+                data,
+                "second.txt",
+                None,
+                fake_embeddings,
+            )
+
+        assert "déjà" in str(exc.value)
+
+    finally:
+        cleanup_document(db, data)
+        db.close()
