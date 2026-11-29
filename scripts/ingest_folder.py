@@ -30,11 +30,11 @@ def main() -> int:
     files = sorted(
         file
         for file in folder.iterdir()
-        if file.is_file() and file.suffix.lower() in {".pdf", ".txt"}
+        if file.is_file()
     )
 
     if not files:
-        print(f"Aucun fichier PDF/TXT trouvé dans : {folder}")
+        print(f"Aucun fichier trouvé dans : {folder}")
         return 0
 
     total_chunks = 0
