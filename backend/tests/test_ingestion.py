@@ -320,3 +320,35 @@ def test_retry_after_failed_ingestion():
     finally:
         cleanup_document(db, data)
         db.close()
+
+
+def test_integrity_error_becomes_duplicate_error(monkeypatch):
+    data = unique_text("Concurrent duplicate test").encode("utf-8")
+    db = SessionLocal()
+
+    try:
+        first = ingest_document(
+            db,
+            data,
+            "first.txt",
+            None,
+            fake_embeddings,
+        )
+
+        assert first.status == "ready"
+
+        # Simulate a race: the initial duplicate check misses the row.
+        monkeypatch.setattr(db, "scalar", lambda statement: None)
+
+        with pytest.raises(DuplicateDocumentError):
+            ingest_document(
+                db,
+                data,
+                "second.txt",
+                None,
+                fake_embeddings,
+            )
+
+    finally:
+        cleanup_document(db, data)
+        db.close()

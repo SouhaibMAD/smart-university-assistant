@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pymupdf
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -132,7 +133,14 @@ def ingest_document(
 
     try:
         db.add(document)
-        db.flush()
+
+        try:
+            db.flush()
+        except IntegrityError as exc:
+            db.rollback()
+            raise DuplicateDocumentError(
+                f"Ce document existe déjà : {filename}"
+            ) from exc
 
         for start in range(0, len(drafts), 32):
             batch = drafts[start : start + 32]
