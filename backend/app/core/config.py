@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # Groq
     groq_api_key: str = ""
     groq_model: str = "qwen/qwen3.8-27b"
+    groq_reasoning_effort: str = "none"   # "" = ne pas envoyer le paramètre
     llm_temperature: float = 0.1
     llm_max_tokens: int = 1024
 
