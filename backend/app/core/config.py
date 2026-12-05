@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
     top_k: int = 5
-    min_score: float = 0.35
+    min_score: float = 0.80
     max_upload_mb: int = 20
 
     # Auth / API
