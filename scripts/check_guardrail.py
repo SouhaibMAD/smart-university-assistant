@@ -16,7 +16,8 @@ DATA = Path(__file__).resolve().parent.parent / "data" / "eval" / "calibration.j
 
 
 def main() -> None:
-    rows = [json.loads(line) for line in DATA.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [json.loads(line) 
+            for line in DATA.read_text(encoding="utf-8").splitlines() if line.strip()]
     faux_refus, faux_reponses, sans_citation = [], [], []
     n_ok = n_ko = n_cite = n_answered = 0
 
@@ -46,9 +47,12 @@ def main() -> None:
             time.sleep(1)  # ménage le rate limit Groq
 
     print("\n--- Bilan ---")
-    print(f"Refus correct : {n_ko - len(faux_reponses)}/{n_ko}  (réponses suspectes : {faux_reponses})")
+    print(f"Refus correct : {n_ko - len(faux_reponses)}/{n_ko}  \
+          (réponses suspectes : {faux_reponses})")
     print(f"Faux refus    : {len(faux_refus)}/{n_ok}  ({faux_refus})")
-    print(f"Citations '(Source : ...)' dans les réponses données : {n_cite}/{n_answered}  (manquantes : {sans_citation})")
+    print(
+        f"Citations '(Source : ...)' dans les réponses données : {n_cite}/{n_answered}  \
+            (manquantes : {sans_citation})")
 
 
 if __name__ == "__main__":
