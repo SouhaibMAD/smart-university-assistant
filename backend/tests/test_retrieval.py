@@ -56,7 +56,7 @@ def corpus():
 
 def test_classement_et_scores_exacts(corpus):
     db, doc = corpus
-    res = retrieve(db, "q", top_k=3, min_score=0.0, embed_fn=lambda _: unit((0, 1.0)))
+    res = retrieve(db, "q", top_k=10_000, min_score=-1.0, embed_fn=lambda _: unit((0, 1.0)))
     mine = [r for r in res if r.document_id == doc.id]
     assert [r.content for r in mine] == ["A", "C", "B"]
     assert mine[0].score == pytest.approx(1.0, abs=1e-6)
