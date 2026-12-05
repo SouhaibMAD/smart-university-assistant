@@ -1,0 +1,330 @@
+{
+  "name": "Ingestion automatique des documents",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "/files/inbox",
+        "events": [
+          "add"
+        ],
+        "options": {
+          "awaitWriteFinish": true,
+          "ignored": "**/{processed,failed,reports}/**"
+        }
+      },
+      "id": "ac037b78-40da-5109-951a-38f985dae424",
+      "name": "Fichier depose",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e8cc3af8-2f46-5c2f-a615-77e19710ba4f",
+              "leftValue": "={{ $json.path }}",
+              "rightValue": "/^\\/files\\/inbox\\/[^\\/]+\\.(pdf|txt)$/i",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c1c595ef-8f80-5568-b616-b1dc6f39b5ca",
+      "name": "PDF ou TXT a la racine ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.path }}",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "id": "c17f5510-f387-5eb2-8e9c-10edfa735f38",
+      "name": "Lire le fichier",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BACKEND_URL }}/internal/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.N8N_API_KEY_FOR_BACKEND }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 600000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "52b14dc8-60ad-5444-9b48-3d38384bb77e",
+      "name": "Appel API ingest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a1f551d-bd5d-5845-bd84-d3cad67e5d1e",
+              "leftValue": "={{ $json.statusCode === 201 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "62b7f8f2-2c48-53fc-917f-60ababd34354",
+      "name": "Indexation reussie ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ \"mkdir -p /files/inbox/processed && mv -- '\" + $('Fichier depose').item.json.path.replace(/'/g, \"'\\\\''\") + \"' \\\"/files/inbox/processed/$(date +%Y%m%d-%H%M%S)_$(basename '\" + $('Fichier depose').item.json.path.replace(/'/g, \"'\\\\''\") + \"')\\\"\" }}"
+      },
+      "id": "179899ea-daa6-5194-b516-b09ca1529ef1",
+      "name": "Deplacer vers processed",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "642e1b44-e725-5f1d-898a-4a1e724616f8",
+              "name": "statut",
+              "type": "string",
+              "value": "succes"
+            },
+            {
+              "id": "cb1d7edb-5bf5-5821-ba0d-eaa8306a762f",
+              "name": "message",
+              "type": "string",
+              "value": "={{ 'Document ' + $('Appel API ingest').item.json.body.filename + ' indexé (' + $('Appel API ingest').item.json.body.num_chunks + ' chunks). Fichier déplacé dans processed/.' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a86f7e5-e3ac-55a7-b28e-d78f6b7d00e5",
+      "name": "Message succes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "command": "={{ \"mkdir -p /files/inbox/failed && mv -- '\" + $('Fichier depose').item.json.path.replace(/'/g, \"'\\\\''\") + \"' \\\"/files/inbox/failed/$(date +%Y%m%d-%H%M%S)_$(basename '\" + $('Fichier depose').item.json.path.replace(/'/g, \"'\\\\''\") + \"')\\\"\" }}"
+      },
+      "id": "42f8fa10-4033-5797-90d4-dec539382fa0",
+      "name": "Deplacer vers failed",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "60f7890a-5790-5bae-885a-bec47297ce90",
+              "name": "statut",
+              "type": "string",
+              "value": "echec"
+            },
+            {
+              "id": "84976795-a2ac-54a4-aa97-a4751865811c",
+              "name": "message",
+              "type": "string",
+              "value": "={{ (() => { const r = $('Appel API ingest').item.json; const d = r.body && r.body.detail; const why = d ? (typeof d === 'string' ? d : JSON.stringify(d)) : (r.error ? (r.error.message || JSON.stringify(r.error)) : 'réponse inattendue du backend'); return 'Échec de l\\'indexation de ' + $('Fichier depose').item.json.path + ' (HTTP ' + (r.statusCode || 'aucune réponse') + ') : ' + why + '. Fichier déplacé dans failed/.'; })() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7a98de17-085d-53d4-9cda-e91ab7399efe",
+      "name": "Message echec",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Fichier depose": {
+      "main": [
+        [
+          {
+            "node": "PDF ou TXT a la racine ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF ou TXT a la racine ?": {
+      "main": [
+        [
+          {
+            "node": "Lire le fichier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Lire le fichier": {
+      "main": [
+        [
+          {
+            "node": "Appel API ingest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel API ingest": {
+      "main": [
+        [
+          {
+            "node": "Indexation reussie ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indexation reussie ?": {
+      "main": [
+        [
+          {
+            "node": "Deplacer vers processed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Deplacer vers failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deplacer vers processed": {
+      "main": [
+        [
+          {
+            "node": "Message succes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deplacer vers failed": {
+      "main": [
+        [
+          {
+            "node": "Message echec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

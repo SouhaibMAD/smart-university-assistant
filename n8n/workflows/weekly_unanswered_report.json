@@ -1,0 +1,182 @@
+{
+  "name": "Rapport hebdomadaire des questions sans reponse",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "4d1a94ae-7d08-52bb-8415-ca7a533bb32c",
+      "name": "Chaque lundi 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "command": "mkdir -p /files/inbox/reports"
+      },
+      "id": "c108651c-083a-51e3-b153-44f694d4232c",
+      "name": "Creer dossier reports",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.BACKEND_URL }}/internal/stats/unanswered",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "days",
+              "value": "7"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.N8N_API_KEY_FOR_BACKEND }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d80256ad-e95e-5dd0-a995-1651d02f1ccb",
+      "name": "Lire questions sans reponse",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const questions = $input.all().map(i => i.json).filter(q => q && q.question);\nconst fmt = d => new Date(d).toLocaleString('fr-FR', { timeZone: 'Africa/Casablanca', dateStyle: 'short', timeStyle: 'short' });\nconst today = new Date().toLocaleDateString('fr-FR', { timeZone: 'Africa/Casablanca' });\nconst lines = [\n  'RAPPORT HEBDOMADAIRE — QUESTIONS SANS RÉPONSE',\n  'Généré le ' + today + ' (7 derniers jours)',\n  '',\n  'Nombre de questions sans réponse : ' + questions.length,\n  '',\n];\nif (questions.length === 0) {\n  lines.push('Aucune question sans réponse cette semaine.');\n} else {\n  questions.forEach((q, i) => {\n    lines.push((i + 1) + '. [' + fmt(q.asked_at) + '] ' + q.question + ' (conversation #' + q.conversation_id + ')');\n  });\n  lines.push('', 'Action suggérée : vérifier si ces sujets manquent dans les documents indexés.');\n}\nreturn [{ json: { count: questions.length, report: lines.join('\\n') } }];"
+      },
+      "id": "e7414991-8e40-52dd-bc6e-7cd7b07d8f36",
+      "name": "Formater le rapport",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "report",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "rapport.txt",
+          "encoding": "utf8"
+        }
+      },
+      "id": "9d7e47fd-77cc-5288-9048-ce91479944ff",
+      "name": "Convertir en fichier texte",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ '/files/inbox/reports/rapport_' + $now.toFormat('yyyy-MM-dd') + '.txt' }}",
+        "dataPropertyName": "data",
+        "options": {}
+      },
+      "id": "3d351e2d-fcc8-5c41-aa1a-36a31134f809",
+      "name": "Ecrire le rapport",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Chaque lundi 08:00": {
+      "main": [
+        [
+          {
+            "node": "Creer dossier reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creer dossier reports": {
+      "main": [
+        [
+          {
+            "node": "Lire questions sans reponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire questions sans reponse": {
+      "main": [
+        [
+          {
+            "node": "Formater le rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formater le rapport": {
+      "main": [
+        [
+          {
+            "node": "Convertir en fichier texte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convertir en fichier texte": {
+      "main": [
+        [
+          {
+            "node": "Ecrire le rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
