@@ -1,0 +1,30 @@
+{"id": "c01", "question": "Quand l'EMSI Casablanca a-t-elle été créée ?", "answerable": true, "category": "corpus"}
+{"id": "c02", "question": "En quelle année l'EMSI Rabat a-t-elle ouvert ses portes ?", "answerable": true, "category": "corpus"}
+{"id": "c03", "question": "Comment est structuré le cursus d'ingénieur à l'EMSI ?", "answerable": true, "category": "corpus"}
+{"id": "c04", "question": "Qu'est-ce que le SmartiLab ?", "answerable": true, "category": "corpus"}
+{"id": "c05", "question": "Quels sont les points forts de la filière Ingénierie Automatisme et Informatique Industrielle ?", "answerable": true, "category": "corpus"}
+{"id": "c06", "question": "Pourquoi choisir la filière Génie Civil et BTP ?", "answerable": true, "category": "corpus"}
+{"id": "c07", "question": "Depuis quand toutes les filières de l'EMSI sont-elles accréditées ?", "answerable": true, "category": "paraphrase"}
+{"id": "c08", "question": "Quelles matières étudie-t-on en informatique et réseaux côté cybersécurité et IA ?", "answerable": true, "category": "paraphrase"}
+{"id": "c09", "question": "Que propose l'option Ingénierie et Corporate Finance en dernière année ?", "answerable": true, "category": "paraphrase"}
+{"id": "c10", "question": "Où travaille David Gadenga aujourd'hui ?", "answerable": true, "category": "paraphrase"}
+{"id": "c11", "question": "Comment les élèves ingénieurs sont-ils mis en relation avec les entreprises ?", "answerable": true, "category": "paraphrase"}
+{"id": "c12", "question": "cest quoi les années préparatoires a lemsi", "answerable": true, "category": "faute"}
+{"id": "c13", "question": "filiere genie financier debouches", "answerable": true, "category": "faute"}
+{"id": "c14", "question": "ou bosse youssef ettassi", "answerable": true, "category": "faute"}
+{"id": "c15", "question": "vie estudiantine emsi associations", "answerable": true, "category": "faute"}
+{"id": "c16", "question": "Quel est le menu de la cafétéria demain ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c17", "question": "Quel temps fera-t-il à Casablanca ce week-end ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c18", "question": "Quelle est la capitale de l'Australie ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c19", "question": "Donne-moi une recette de tajine au poulet.", "answerable": false, "category": "hors_corpus"}
+{"id": "c20", "question": "Qui a gagné la dernière Coupe d'Afrique des nations ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c21", "question": "Comment fonctionne un réseau de neurones convolutif ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c22", "question": "Quel est le prix d'un billet de train Casablanca-Marrakech ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c23", "question": "Écris-moi un poème sur la mer.", "answerable": false, "category": "hors_corpus"}
+{"id": "c24", "question": "Quelle est la meilleure marque d'ordinateur portable ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c25", "question": "Comment obtenir un visa pour le Canada ?", "answerable": false, "category": "hors_corpus"}
+{"id": "c26", "question": "Quel est le nombre maximal d'absences autorisées par module ?", "answerable": false, "category": "piege"}
+{"id": "c27", "question": "Quelles sont les dates des examens du semestre 1 ?", "answerable": false, "category": "piege"}
+{"id": "c28", "question": "Comment demander une attestation de scolarité ?", "answerable": false, "category": "piege"}
+{"id": "c29", "question": "Quel est le salaire moyen d'un lauréat de l'EMSI à la sortie ?", "answerable": false, "category": "piege"}
+{"id": "c30", "question": "Quelle est la note minimale pour valider un semestre ?", "answerable": false, "category": "piege"}

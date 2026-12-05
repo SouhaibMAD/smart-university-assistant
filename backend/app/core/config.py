@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     # Groq
     groq_api_key: str = ""
     groq_model: str = "qwen/qwen3.8-27b"
+    groq_reasoning_effort: str = "none"   # "" = ne pas envoyer le paramètre
     llm_temperature: float = 0.1
     llm_max_tokens: int = 1024
 
@@ -27,7 +28,7 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
     top_k: int = 5
-    min_score: float = 0.35
+    min_score: float = 0.80
     max_upload_mb: int = 20
 
     # Auth / API
