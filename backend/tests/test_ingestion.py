@@ -350,6 +350,7 @@ def test_integrity_error_becomes_duplicate_error(monkeypatch):
             )
 
     finally:
+        monkeypatch.undo()
         cleanup_document(db, data)
         db.close()
 
