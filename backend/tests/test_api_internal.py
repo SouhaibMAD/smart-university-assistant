@@ -103,6 +103,22 @@ def test_unanswered_lists_only_unanswered_questions(monkeypatch):
     assert answered not in by_conversation
 
 
+def test_unanswered_lists_all_unanswered_of_same_user(monkeypatch):
+    _, headers = register_student()
+    missed = [
+        ask_unanswered(monkeypatch, headers, f"Question sans réponse numéro {i} ?")
+        for i in range(3)
+    ]
+    answered = ask_unanswered(monkeypatch, headers, "Question répondue ?", answered=True)
+
+    response = client.get("/internal/stats/unanswered", headers=n8n_headers())
+
+    assert response.status_code == 200
+    ids = {q["conversation_id"] for q in response.json()}
+    assert set(missed) <= ids
+    assert answered not in ids
+
+
 def test_unanswered_respects_days_window(monkeypatch):
     _, headers = register_student()
     conversation_id = ask_unanswered(monkeypatch, headers, "Vieille question sans réponse ?")
