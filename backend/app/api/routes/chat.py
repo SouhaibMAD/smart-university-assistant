@@ -1,4 +1,5 @@
 """Routes /chat — périmètre : Yassine (feature/api-auth-n8n)."""
+import logging
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -14,6 +15,7 @@ from app.services import rag
 from app.services.llm import LLMError
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+logger = logging.getLogger(__name__)
 
 HISTORY_LIMIT = 6
 TITLE_MAX_CHARS = 60
@@ -50,10 +52,12 @@ def chat(
         # Appel via le module (rag.answer_question) pour que le monkeypatch des tests fonctionne.
         result = rag.answer_question(db, payload.question, history)
     except LLMError as exc:
+        # Détail journalisé côté serveur, jamais renvoyé au client (clé, URL, message du SDK...).
+        logger.error("Erreur du fournisseur LLM : %s", exc)
         # Rien n'est enregistré : ni message assistant, ni conversation orpheline.
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            f"Le service de génération est momentanément indisponible. {exc}",
+            "Le service de génération est momentanément indisponible.",
         ) from exc
     latency_ms = int((time.perf_counter() - start) * 1000)
 
