@@ -237,8 +237,10 @@ def list_unanswered_questions(
                 ),
                 earlier_than_next,
             )
+            .correlate(Message, next_assistant) 
             .exists(),
         )
+        .correlate(Message)
         .exists()
     )
 
