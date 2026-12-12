@@ -151,7 +151,7 @@ def test_llm_error_on_new_conversation_returns_503_and_stores_nothing(monkeypatc
 
     response = client.post("/chat", json={"question": "Une question ?"}, headers=headers)
     assert response.status_code == 503
-    assert "Quota" in response.json()["detail"]
+    assert response.json()["detail"] == "Le service de génération est momentanément indisponible."
     assert client.get("/conversations", headers=headers).json() == []
 
 
