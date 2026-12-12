@@ -23,7 +23,7 @@ def main() -> int:
     password = os.environ.get("ADMIN_PASSWORD", "")
 
     if not username or not password:
-        print("ERREUR : ADMIN_USERNAME et ADMIN_PASSWORD doivent être définis dans le .env.")
+         print("ERREUR : définir ADMIN_USERNAME et ADMIN_PASSWORD dans l'environnement.")
         return 1
     if len(password) < MIN_PASSWORD_LENGTH:
         print(f"ERREUR : ADMIN_PASSWORD doit contenir au moins {MIN_PASSWORD_LENGTH} caractères.")
