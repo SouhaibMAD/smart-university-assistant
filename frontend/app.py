@@ -110,3 +110,5 @@ else:
         show_login_form()
     with register_tab:
         show_register_form()
+
+theme.footer()
