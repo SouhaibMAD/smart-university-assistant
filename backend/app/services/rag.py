@@ -15,7 +15,8 @@ from sqlalchemy.orm import Session
 from app.services import llm, retrieval
 from app.services.types import RagAnswer, RetrievedChunk
 
-NO_ANSWER_TOKEN = "[[NO_ANSWER]]"
+# Marqueur métier du pipeline RAG, pas un mot de passe.
+NO_ANSWER_TOKEN = "[[NO_ANSWER]]"  # nosec B105
 SYSTEM_PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "system_fr.txt"
 REFUSAL_MESSAGE = (
     "Je n'ai pas trouvé cette information dans les documents disponibles. "

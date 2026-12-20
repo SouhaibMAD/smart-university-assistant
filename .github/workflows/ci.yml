@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -9,6 +10,7 @@ on:
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -23,23 +25,32 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+
     env:
       POSTGRES_USER: sua
       POSTGRES_PASSWORD: ci_password
       POSTGRES_DB: sua
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: backend/requirements*.txt
+
       - name: Installer les dépendances
         run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
-      - name: Lint
+
+      - name: Lint avec Ruff
         run: ruff check .
-      - name: Tests
+
+      - name: Analyse de sécurité avec Bandit
+        run: bandit -r backend/app
+
+      - name: Tests avec couverture
         working-directory: backend
-        run: pytest -q
+        run: pytest --cov=app --cov-report=term-missing

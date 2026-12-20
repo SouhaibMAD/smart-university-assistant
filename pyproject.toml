@@ -8,3 +8,8 @@ extend-exclude = ["n8n"]
 select = ["E", "F", "I", "B"]
 # B008 : Depends(...) dans les signatures FastAPI est le usage normal
 ignore = ["B008"]
+
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
