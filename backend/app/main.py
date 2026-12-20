@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.api.routes import auth, chat, conversations, documents, health, internal
 from app.db.session import init_db
@@ -25,3 +26,6 @@ app.include_router(documents.router)
 app.include_router(chat.router)
 app.include_router(conversations.router)
 app.include_router(internal.router)
+
+# GET /metrics : métriques HTTP (latence, codes) + compteurs métier (app/core/metrics.py).
+Instrumentator().instrument(app).expose(app)
