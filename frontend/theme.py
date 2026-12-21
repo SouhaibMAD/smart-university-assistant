@@ -44,3 +44,14 @@ def apply(title: str, subtitle: str = "") -> None:
         f"</div><h1>{title}</h1>{sub}</div>",
         unsafe_allow_html=True,
     )
+
+
+def footer() -> None:
+    """Pied de page commun : rappel de la source des réponses."""
+    st.markdown(
+        f'<hr style="border-color: {GREEN_LIGHT}; margin-top: 2rem;">'
+        '<p style="text-align: center; color: #6B7C72; font-size: .8rem;">'
+        "EMSI · Smart University Assistant — les réponses proviennent des documents officiels "
+        "de l'école ; vérifiez les informations importantes auprès de l'administration.</p>",
+        unsafe_allow_html=True,
+    )

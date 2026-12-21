@@ -298,8 +298,8 @@ def evaluate_question(db, q: dict, generate: bool = True) -> dict:
     answered = None if result is None else result.answered
     cause = None
     if result is not None and not result.answered:
-        # retrieve(top_k, min_score de la config) a renvoyé 0 passage -> le seuil ; sinon -> le LLM
-        cause = "seuil" if not recorder.retrieved else "llm"
+        # cause donnée par le pipeline (RagAnswer.refusal_reason), libellés des résultats existants
+        cause = "seuil" if result.refusal_reason == "threshold" else "llm"
 
     top1 = passages[0] if passages else None
     return {
@@ -434,6 +434,15 @@ def run_config(
     engine.dispose()
 
     final = report.read_results(path)
+    if retrieval_only:
+        # --retrieval-only : complet quand le retrieval est mesuré pour toutes les questions
+        # (la génération, volontairement absente, n'est pas une erreur). Utilisé par la CI.
+        measured = all(r.get("top10") not in (None, "", "[]") for r in final)
+        complete = len(final) == len(questions) and measured
+        if not complete:
+            log.warning("%s : retrieval incomplet (%d/%d lignes).", cfg.cid, len(final),
+                        len(questions))
+        return complete
     complete = len(final) == len(questions) and all(r["status"] != "error" for r in final)
     if not complete:
         n_err = sum(r["status"] == "error" for r in final)

@@ -1,0 +1,116 @@
+# Partie 7 du TP : job « performance » du pipeline.
+# Démarre la vraie application (PostgreSQL + API), ingère les documents,
+# lance JMeter puis check_results.py. Si un seuil est dépassé, le job échoue
+# et bloque la suite (fusion de la Pull Request / déploiement).
+name: Performance
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      users:
+        description: "Nombre d'utilisateurs virtuels"
+        default: "20"
+      loops:
+        description: "Nombre de boucles par utilisateur"
+        default: "10"
+      p95_override_ms:
+        description: "Partie 11 : forcer un seuil P95 (ex. 10) pour provoquer un échec. Vide = seuils normaux"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      USERS: ${{ github.event.inputs.users || '20' }}
+      LOOPS: ${{ github.event.inputs.loops || '10' }}
+      PERF_P95_OVERRIDE_MS: ${{ github.event.inputs.p95_override_ms || '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Préparer le fichier .env (sans vrai secret)
+        run: |
+          cp .env.example .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=ci_$(openssl rand -hex 16)/" .env
+          # Pas de clé Groq : le test de charge n'appelle pas le LLM.
+
+      - name: Démarrer la base et l'API
+        run: docker compose up -d --build db backend
+
+      - name: Attendre que l'API réponde
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8000/health/db; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs backend
+          exit 1
+
+      - name: Ingérer les documents (charge aussi le modèle d'embeddings)
+        run: docker compose exec -T backend python /scripts/ingest_folder.py /data/raw
+
+      - name: Préchauffer l'API (charger le modèle d'embeddings dans le serveur)
+        run: |
+          curl -s -X POST http://localhost:8000/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{"username":"warmup_user","password":"Warmup2026!"}' > /dev/null || true
+          TOKEN=$(curl -fs -X POST http://localhost:8000/auth/login \
+            -H "Content-Type: application/json" \
+            -d '{"username":"warmup_user","password":"Warmup2026!"}' \
+            | python -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+          curl -fs --max-time 300 -X POST http://localhost:8000/chat \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $TOKEN" \
+            -d '{"question":"Quel est le menu de la cafétéria demain ?"}'
+
+      - name: Installer JMeter
+        run: |
+          curl -fSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz -o jmeter.tgz
+          tar -xzf jmeter.tgz
+
+      - name: Lancer JMeter
+        run: |
+          apache-jmeter-5.6.3/bin/jmeter -n \
+            -t performance/test_plan.jmx \
+            -Jusers="$USERS" -Jloops="$LOOPS" \
+            -l results.jtl \
+            -e -o jmeter-report
+
+      - name: Valider les performances
+        run: python performance/check_results.py results.jtl
+
+      - name: Journaux de l'API
+        if: always()
+        run: docker compose logs backend > api.log 2>&1 || true
+
+      - name: Sauvegarder les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-reports
+          path: |
+            results.jtl
+            jmeter-report/
+            api.log
+
+      - name: Arrêter les conteneurs
+        if: always()
+        run: docker compose down -v

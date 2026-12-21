@@ -1,0 +1,175 @@
+# Pipeline CI/CD du TP intégrateur MLOps, adapté au Smart University Assistant (RAG).
+#
+#   quality ──┐
+#             ├──► evaluation (CT : RAGAS) ──► performance ──► deploy + smoke tests
+#   tests ────┘         ▲
+#                       └── sonarqube (Quality Gate) s'insérera entre tests et evaluation
+#
+# Jobs présents : quality, tests, evaluation.
+# À brancher par leurs responsables (voir mlop_tp.md) :
+#   - sonarqube   : needs [quality, tests], puis evaluation.needs = sonarqube   (Siham)
+#   - performance : needs evaluation, repris de performance.yml (PR #8)         (Hafsa)
+#   - deploy      : needs performance, uniquement sur push vers main, OIDC Azure (Yassine)
+# Chaque job ne démarre que si ceux dont il dépend (needs) ont réussi : une validation qui
+# échoue bloque toute la suite, donc le déploiement.
+name: CI-CD MLOps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ======================================================== JOB 1 : QUALITÉ DU CODE
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les outils
+        run: pip install "ruff>=0.6"
+
+      - name: Ruff
+        run: ruff check .
+      # Black (black --check .) et Bandit : ajoutés avec la PR #7, après le commit de formatage.
+
+  # ======================================================== JOB 2 : TESTS UNITAIRES
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: sua
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: sua
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sua -d sua"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_USER: sua
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: sua
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements*.txt
+            evaluation/requirements-ragas.txt
+
+      - name: Installer les dépendances
+        run: >-
+          pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+          -r evaluation/requirements-ragas.txt
+
+      - name: Pytest (couverture + rapport JUnit)
+        working-directory: backend
+        run: >-
+          python -m pytest -q --cov=app --cov-report=xml --cov-report=term
+          --junitxml=pytest-report.xml
+
+      - name: Sauvegarder les rapports de tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            backend/coverage.xml
+            backend/pytest-report.xml
+
+  # ======================================================== JOB 3 : ÉVALUATION RAGAS (CT)
+  # Équivalent du job « training » du TP : la configuration RAG de production (CHUNK_SIZE,
+  # TOP_K, MIN_SCORE de .env.example) est ré-évaluée sur une base neuve, puis RAGAS décide.
+  # Aucun appel au LLM (quota Groq) : seules les métriques de retrieval sont calculées.
+  evaluation:
+    needs: [quality, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Préparer le fichier .env (sans vrai secret)
+        run: |
+          cp .env.example .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=ci_$(openssl rand -hex 16)/" .env
+
+      - name: Lire la configuration RAG de production
+        run: |
+          grep -E '^(CHUNK_SIZE|TOP_K|MIN_SCORE)=' .env.example >> "$GITHUB_ENV"
+          grep -E '^(CHUNK_SIZE|TOP_K|MIN_SCORE)=' .env.example
+
+      - name: Démarrer la base et le backend
+        run: |
+          mkdir -p evaluation/ci_results
+          docker compose up -d --build db backend
+
+      - name: Attendre que l'API réponde
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8000/health/db; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs backend
+          exit 1
+
+      - name: Mesurer le retrieval (base sua_eval, sans LLM)
+        run: >-
+          docker compose exec -T backend python -m evaluation.run_eval
+          --chunk-size "$CHUNK_SIZE" --top-k "$TOP_K" --min-score "$MIN_SCORE"
+          --retrieval-only --results-dir /evaluation/ci_results
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: evaluation/requirements-ragas.txt
+
+      - name: Installer RAGAS
+        run: pip install -r evaluation/requirements-ragas.txt
+
+      - name: Valider la configuration avec RAGAS
+        run: >-
+          python -m evaluation.ragas_eval --results-dir evaluation/ci_results
+          --output rag_config.json
+
+      - name: Sauvegarder la configuration validée
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-config
+          path: rag_config.json
+
+      - name: Sauvegarder les rapports d'évaluation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ragas-reports
+          path: evaluation/ci_results/
+
+      - name: Arrêter les conteneurs
+        if: always()
+        run: docker compose down -v

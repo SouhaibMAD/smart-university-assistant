@@ -13,7 +13,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.services import llm, retrieval
-from app.services.types import RagAnswer, RetrievedChunk
+from app.services.types import REFUSAL_LLM, REFUSAL_THRESHOLD, RagAnswer, RetrievedChunk
 
 # Marqueur métier du pipeline RAG, pas un mot de passe.
 NO_ANSWER_TOKEN = "[[NO_ANSWER]]"  # nosec B105
@@ -128,11 +128,15 @@ def answer_question(
     search_query = _standalone_question(question, history, llm_fn)
     chunks = retrieve_fn(db, search_query)
     if not chunks:  # garde-fou 1 : rien de pertinent, on ne sollicite pas le LLM
-        return RagAnswer(answer=REFUSAL_MESSAGE, answered=False, sources=[])
+        return RagAnswer(
+            answer=REFUSAL_MESSAGE, answered=False, sources=[], refusal_reason=REFUSAL_THRESHOLD
+        )
 
     raw = llm_fn(_build_messages(question, chunks, history))
     if NO_ANSWER_TOKEN in raw:  # garde-fou 2 : le LLM juge les extraits insuffisants
-        return RagAnswer(answer=REFUSAL_MESSAGE, answered=False, sources=[])
+        return RagAnswer(
+            answer=REFUSAL_MESSAGE, answered=False, sources=[], refusal_reason=REFUSAL_LLM
+        )
 
     answer = raw.strip()
     return RagAnswer(answer=answer, answered=True, sources=select_cited_sources(answer, chunks))
