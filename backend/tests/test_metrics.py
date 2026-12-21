@@ -19,3 +19,11 @@ def test_business_counters_are_exposed():
     assert 'sua_chat_requests_total{answered="false"}' in body
     assert 'sua_refusals_total{reason="threshold"}' in body
     assert "sua_llm_errors_total" in body
+
+
+def test_latency_buckets_allow_p95_above_3s():
+    client = TestClient(app)
+    client.get("/health")
+    body = client.get("/metrics").text
+    assert 'http_request_duration_seconds_bucket{handler="/health",le="3.0"' in body
+    assert 'http_request_duration_seconds_bucket{handler="/health",le="30.0"' in body
