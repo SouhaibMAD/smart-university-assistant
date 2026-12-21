@@ -7,6 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_owned_conversation
+from app.core import metrics
 from app.db import crud
 from app.db.models import User
 from app.db.session import get_db
@@ -54,12 +55,19 @@ def chat(
     except LLMError as exc:
         # Détail journalisé côté serveur, jamais renvoyé au client (clé, URL, message du SDK...).
         logger.error("Erreur du fournisseur LLM : %s", exc)
+        metrics.LLM_ERRORS.inc()
         # Rien n'est enregistré : ni message assistant, ni conversation orpheline.
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             "Le service de génération est momentanément indisponible.",
         ) from exc
     latency_ms = int((time.perf_counter() - start) * 1000)
+
+    metrics.CHAT_REQUESTS.labels(answered=str(result.answered).lower()).inc()
+    if not result.answered:
+        # `refusal_reason` ("threshold" | "llm") arrive avec la PR RAGAS de Souhaib.
+        reason = getattr(result, "refusal_reason", None) or "unknown"
+        metrics.REFUSALS.labels(reason=reason).inc()
 
     sources = [
         SourceOut(
