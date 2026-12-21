@@ -1,14 +1,13 @@
 # Pipeline CI/CD du TP intégrateur MLOps, adapté au Smart University Assistant (RAG).
 #
 #   quality ──┐
-#             ├──► evaluation (CT : RAGAS) ──► performance ──► deploy + smoke tests
+#             ├──► evaluation (CT : RAGAS) ──► performance ──► package ──► deploy + smoke tests
 #   tests ────┘         ▲
 #                       └── sonarqube (Quality Gate) s'insérera entre tests et evaluation
 #
-# Jobs présents : quality, tests, evaluation, package, deploy (deploy.yml).
+# Jobs présents : quality, tests, evaluation, performance, package, deploy (deploy.yml).
 # À brancher par leurs responsables (voir mlop_tp.md) :
 #   - sonarqube   : needs [quality, tests], puis evaluation.needs = sonarqube   (Siham)
-#   - performance : needs evaluation, repris de performance.yml (PR #8)         (Hafsa)
 # Chaque job ne démarre que si ceux dont il dépend (needs) ont réussi : une validation qui
 # échoue bloque toute la suite, donc le déploiement.
 name: CI-CD MLOps
@@ -19,6 +18,16 @@ on:
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      users:
+        description: "Performance : nombre d'utilisateurs virtuels JMeter"
+        default: "20"
+      loops:
+        description: "Performance : nombre de boucles par utilisateur"
+        default: "10"
+      p95_override_ms:
+        description: "Partie 11 : forcer un seuil P95 (ex. 10) pour faire échouer performance. Vide = seuils normaux"
+        default: ""
 
 permissions:
   contents: read
@@ -173,11 +182,109 @@ jobs:
         if: always()
         run: docker compose down -v
 
+  # ======================================================== JOB 4 : PERFORMANCE (JMeter)
+  # Partie 5 du TP : 20 utilisateurs simulent le parcours de l'interface Streamlit
+  # (connexion, conversations, question hors corpus : aucun appel au LLM, donc pas de quota
+  # Groq), puis check_results.py valide le taux d'erreur et le P95 de chaque route.
+  # Ne démarre que si l'évaluation RAGAS a réussi ; package puis deploy viennent après ce job.
+  performance:
+    needs: evaluation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      USERS: ${{ github.event.inputs.users || '20' }}
+      LOOPS: ${{ github.event.inputs.loops || '10' }}
+      PERF_P95_OVERRIDE_MS: ${{ github.event.inputs.p95_override_ms || '' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Préparer le fichier .env (sans vrai secret)
+        run: |
+          cp .env.example .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=ci_$(openssl rand -hex 16)/" .env
+          # Pas de clé Groq : le test de charge n'appelle pas le LLM.
+
+      - name: Démarrer la base et l'API
+        run: docker compose up -d --build db backend
+
+      - name: Attendre que l'API réponde
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:8000/health/db; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs backend
+          exit 1
+
+      - name: Ingérer les documents (charge aussi le modèle d'embeddings)
+        run: docker compose exec -T backend python /scripts/ingest_folder.py /data/raw
+
+      - name: Préchauffer l'API (charger le modèle d'embeddings dans le serveur)
+        run: |
+          curl -s -X POST http://localhost:8000/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{"username":"warmup_user","password":"Warmup2026!"}' > /dev/null || true
+          TOKEN=$(curl -fs -X POST http://localhost:8000/auth/login \
+            -H "Content-Type: application/json" \
+            -d '{"username":"warmup_user","password":"Warmup2026!"}' \
+            | python -c "import sys, json; print(json.load(sys.stdin)['access_token'])")
+          curl -fs --max-time 300 -X POST http://localhost:8000/chat \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $TOKEN" \
+            -d '{"question":"Quel est le menu de la cafétéria demain ?"}'
+
+      - name: Installer JMeter
+        run: |
+          curl -fSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz -o jmeter.tgz
+          tar -xzf jmeter.tgz
+
+      - name: Lancer JMeter
+        run: |
+          apache-jmeter-5.6.3/bin/jmeter -n \
+            -t performance/test_plan.jmx \
+            -Jusers="$USERS" -Jloops="$LOOPS" \
+            -l results.jtl \
+            -e -o jmeter-report
+
+      - name: Valider les performances
+        run: python performance/check_results.py results.jtl
+
+      - name: Journaux de l'API
+        if: always()
+        run: docker compose logs backend > api.log 2>&1 || true
+
+      - name: Sauvegarder les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-reports
+          path: |
+            results.jtl
+            jmeter-report/
+            api.log
+
+      - name: Arrêter les conteneurs
+        if: always()
+        run: docker compose down -v
+
   # ======================================================== JOB 5 : PACKAGE (image GHCR)
   # Construit l'image de production du backend et la pousse sur GHCR, taguée avec le SHA du
   # commit. Uniquement sur push vers main : les PR ne publient rien.
   package:
-    needs: evaluation   # → needs: performance quand le job performance (PR #13) sera fusionné
+    needs: performance
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
