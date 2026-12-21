@@ -171,6 +171,39 @@ def show_plots() -> None:
         st.image(str(image), caption=image.stem.replace("_", " "))
 
 
+def show_ragas() -> None:
+    """Scores RAGAS du contexte retrouvé (evaluation/ragas_eval.py), s'ils ont été calculés."""
+    path = RESULTS_DIR / "ragas_summary.csv"
+    try:
+        ragas = pd.read_csv(path)
+    except (OSError, ValueError):
+        return
+    st.subheader("RAGAS — qualité du contexte retrouvé")
+    st.caption(
+        "Métriques RAGAS sans LLM juge : IDBasedContextRecall (part des pages de référence "
+        "retrouvées) et IDBasedContextPrecision (part des pages retrouvées qui sont des "
+        "références), sur les passages réellement donnés au LLM (top_k, score >= seuil)."
+    )
+    labels = {
+        "config_id": "Configuration",
+        "context_recall": "Rappel du contexte",
+        "context_precision": "Précision du contexte",
+        "false_refusal_rate": "Faux refus (seuil)",
+        "unanswerable_refusal_rate": "Refus hors corpus (seuil)",
+        "passed": "Porte de validation",
+    }
+    table = ragas[[c for c in labels if c in ragas.columns]].copy()
+    for col in ("false_refusal_rate", "unanswerable_refusal_rate"):
+        if col in table:
+            table[col] = table[col].map(percent)
+    for col in ("context_recall", "context_precision"):
+        if col in table:
+            table[col] = table[col].map(lambda v: "—" if pd.isna(v) else f"{v:.3f}")
+    if "passed" in table:
+        table["passed"] = table["passed"].map(lambda v: "OK" if v else "ÉCHEC")
+    st.dataframe(table.rename(columns=labels), hide_index=True)
+
+
 def show_followups() -> None:
     """Conversations à 2 tours : chaque cas en détail (aucune métrique agrégée)."""
     path = RESULTS_DIR / "followups_results.json"
@@ -196,6 +229,7 @@ default = configs.index(REFERENCE) if REFERENCE in configs else 0
 chosen = st.selectbox("Configuration détaillée", configs, index=default)
 st.subheader(f"Indicateurs clés — {chosen}")
 show_key_metrics(summary[summary["config_id"] == chosen].iloc[0])
+show_ragas()
 show_plots()
 show_failures(chosen)
 show_followups()

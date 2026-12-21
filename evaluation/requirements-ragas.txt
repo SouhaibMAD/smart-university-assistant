@@ -1,0 +1,3 @@
+# Évaluation RAGAS (evaluation/ragas_eval.py) : job « evaluation » du pipeline CI/CD.
+# Séparé des dépendances du backend : non nécessaire pour faire tourner l'application.
+ragas>=0.4,<0.5

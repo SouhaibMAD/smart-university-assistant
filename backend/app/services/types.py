@@ -25,8 +25,15 @@ class RetrievedChunk:
     score: float  # similarité cosinus, entre 0 et 1
 
 
+REFUSAL_THRESHOLD = "threshold"  # aucun passage au-dessus de MIN_SCORE : le LLM n'est pas appelé
+REFUSAL_LLM = "llm"  # le LLM a jugé les passages insuffisants ([[NO_ANSWER]])
+
+
 @dataclass
 class RagAnswer:
     answer: str
     answered: bool
     sources: list[RetrievedChunk] = field(default_factory=list)
+    # Cause du refus (REFUSAL_THRESHOLD ou REFUSAL_LLM) ; None quand answered est True.
+    # Lue par l'évaluation et par les métriques Prometheus (sua_refusals_total{reason}).
+    refusal_reason: str | None = None

@@ -211,3 +211,53 @@ docker compose exec backend python -m evaluation.run_eval --followups
 docker compose exec backend python -m evaluation.run_eval --report              # sans réseau
 docker compose exec backend pytest -q -m "not slow" tests/test_eval_*.py
 ```
+
+## 10. RAGAS et porte de validation du pipeline (TP MLOps)
+
+Le TP intégrateur demande un « entraînement continu » : à chaque modification, le modèle est
+ré-entraîné, validé par un seuil, et le déploiement est bloqué s'il ne passe pas. Sans modèle
+entraîné, on applique la même logique à la **configuration du retrieval**, évaluée avec
+**RAGAS** (`evaluation/ragas_eval.py`) :
+
+- `IDBasedContextRecall` : part des pages de référence présentes parmi les passages donnés au LLM ;
+- `IDBasedContextPrecision` : part des pages retrouvées (distinctes) qui sont des références.
+
+Ces deux métriques **n'appellent pas de LLM juge** : elles sont déterministes et ne consomment pas
+le quota Groq, donc elles tournent dans la CI. Un passage est identifié par `document#p<page>` (PDF)
+ou `document` (TXT) ; les passages retenus sont ceux de l'application (top_k premiers, score ≥
+seuil). Le rappel RAGAS est égal au Hit@top_k strict du §4, ce qui recoupe les deux mesures. Avec
+une seule page de référence par question, la précision est plafonnée : elle sert à comparer.
+
+Porte de validation : rappel >= 0.85, précision >= 0.25, faux refus par le seuil <= 0.0.
+
+| Configuration | Rappel du contexte | Précision du contexte | Faux refus (seuil) | Refus hors corpus (seuil) | Porte |
+|---|---|---|---|---|---|
+| `cs500_k3_ms0.80` | 0.925 | 0.504 | 0.0 % | 30.0 % | OK |
+| `cs500_k5_ms0.80` | 0.925 | 0.355 | 0.0 % | 30.0 % | OK |
+| `cs1000_k3_ms0.80` | 0.850 | 0.404 | 0.0 % | 20.0 % | OK |
+| `cs1000_k5_ms0.80` | 0.900 | 0.304 | 0.0 % | 20.0 % | OK |
+| `cs1500_k3_ms0.80` | 0.875 | 0.354 | 0.0 % | 50.0 % | OK |
+| `cs1500_k5_ms0.80` | 0.900 | 0.265 | 0.0 % | 50.0 % | OK |
+| `cs1000_k5_ms0.77` | 0.900 | 0.267 | 0.0 % | 0.0 % | OK |
+| `cs1000_k5_ms0.83` | 0.725 | 0.385 | 20.0 % | 70.0 % | ÉCHEC |
+| `cs1000_k5_ms0.80_run2` | 0.900 | 0.304 | 0.0 % | 20.0 % | OK |
+
+Configuration retenue : `cs500_k3_ms0.80`.
+
+RAGAS classe `cs500_k3` devant la configuration de production `cs1000_k5`, mais l'écart de
+rappel vaut une question sur 40, sous le bruit du jeu (§5) : la production n'est pas modifiée.
+
+**Dans le pipeline** (`.github/workflows/ci-cd.yml`, job `evaluation`) : la configuration de
+`.env.example` est ré-évaluée sur une base neuve (`run_eval --retrieval-only`), puis
+`ragas_eval` applique la porte (rappel ≥ 0,85, précision ≥ 0,25, aucun faux refus par le seuil).
+En cas d'échec, le job échoue et bloque la suite ; sinon `rag_config.json` (configuration validée
+et scores) est publié comme artefact, l'équivalent de `model.joblib` dans le TP.
+
+Les métriques RAGAS avec LLM juge (`Faithfulness`, `ResponseRelevancy`) ne sont pas dans la CI :
+elles demandent plusieurs appels au LLM par question, incompatibles avec le quota gratuit.
+
+```bash
+python -m evaluation.ragas_eval                                   # toutes les configurations
+python -m evaluation.ragas_eval --config cs1000_k5_ms0.80 --output rag_config.json
+RAGAS_MIN_RECALL=1.01 python -m evaluation.ragas_eval             # partie 11 : échec attendu
+```

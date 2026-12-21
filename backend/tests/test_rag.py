@@ -2,7 +2,7 @@ import pytest
 
 from app.services import rag
 from app.services.llm import LLMError
-from app.services.types import RetrievedChunk
+from app.services.types import REFUSAL_LLM, REFUSAL_THRESHOLD, RetrievedChunk
 
 
 def _chunk(content="Le maximum est de 3 absences.", page=12, score=0.8) -> RetrievedChunk:
@@ -21,6 +21,7 @@ def test_aucun_chunk_refuse_sans_appeler_le_llm():
     assert res.answered is False
     assert res.sources == []
     assert res.answer == rag.REFUSAL_MESSAGE
+    assert res.refusal_reason == REFUSAL_THRESHOLD
 
 
 def test_reponse_normale_avec_sources():
@@ -33,6 +34,7 @@ def test_reponse_normale_avec_sources():
     assert res.answered is True
     assert res.answer.startswith("3 absences")
     assert res.sources == chunks
+    assert res.refusal_reason is None
 
 
 @pytest.mark.parametrize("raw", ["[[NO_ANSWER]]", "Désolé. [[NO_ANSWER]]", "[[NO_ANSWER]] voilà"])
@@ -41,6 +43,7 @@ def test_no_answer_detecte_partout(raw):
     assert res.answered is False
     assert res.sources == []
     assert rag.NO_ANSWER_TOKEN not in res.answer
+    assert res.refusal_reason == REFUSAL_LLM
 
 
 def test_messages_construits_correctement():
