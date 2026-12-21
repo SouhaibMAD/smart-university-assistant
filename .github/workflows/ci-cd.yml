@@ -5,11 +5,10 @@
 #   tests ────┘         ▲
 #                       └── sonarqube (Quality Gate) s'insérera entre tests et evaluation
 #
-# Jobs présents : quality, tests, evaluation.
+# Jobs présents : quality, tests, evaluation, package, deploy (deploy.yml).
 # À brancher par leurs responsables (voir mlop_tp.md) :
 #   - sonarqube   : needs [quality, tests], puis evaluation.needs = sonarqube   (Siham)
 #   - performance : needs evaluation, repris de performance.yml (PR #8)         (Hafsa)
-#   - deploy      : needs performance, uniquement sur push vers main, OIDC Azure (Yassine)
 # Chaque job ne démarre que si ceux dont il dépend (needs) ont réussi : une validation qui
 # échoue bloque toute la suite, donc le déploiement.
 name: CI-CD MLOps
@@ -173,3 +172,53 @@ jobs:
       - name: Arrêter les conteneurs
         if: always()
         run: docker compose down -v
+
+  # ======================================================== JOB 5 : PACKAGE (image GHCR)
+  # Construit l'image de production du backend et la pousse sur GHCR, taguée avec le SHA du
+  # commit. Uniquement sur push vers main : les PR ne publient rien.
+  package:
+    needs: evaluation   # → needs: performance quand le job performance (PR #13) sera fusionné
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nom de l'image (GHCR exige des minuscules)
+        id: meta
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sua-backend:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construire et pousser l'image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.meta.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ======================================================== JOB 6 : DEPLOY + SMOKE TESTS
+  # Workflow réutilisable (deploy.yml) : OIDC Azure, environnement GitHub « production »,
+  # puis smoke tests sur l'URL publique. Voir docs/azure-deploy.md.
+  deploy:
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      image: ${{ needs.package.outputs.image }}
+    secrets: inherit   # AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID
+    permissions:
+      id-token: write
+      contents: read
