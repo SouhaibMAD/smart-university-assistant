@@ -139,6 +139,32 @@ Remove-Item Env:PERF_P95_OVERRIDE_MS; python performance/check_results.py result
 
 Pour chaque expérimentation : faire la modification, observer le job (ou la sortie du script), noter le résultat, puis revenir à l'état normal.
 
+## Capacité maximale
+
+**Résultat : 25 utilisateurs simultanés en respectant tous les seuils.** À 30, au moins une route dépasse son seuil dans chacune des 3 exécutions.
+
+Méthode : même plan JMeter (ramp-up 5 s, 10 boucles, question hors corpus), 6 niveaux de charge, 3 exécutions par niveau, chacune sur une machine GitHub Actions neuve (4 cœurs). Date : 22/12/2026. Un niveau est accepté si les 3 exécutions respectent les seuils. Les P95 et le débit ci-dessous sont les médianes des 3 exécutions ([exécution GitHub Actions](https://github.com/SouhaibMAD/smart-university-assistant/actions/runs/51175746600)).
+
+| Utilisateurs | Exécutions réussies | Erreurs | Débit | P95 `/auth/me` | P95 `/conversations` | P95 `/health/db` | P95 `/chat` | P95 `/auth/login` |
+|---|---|---|---|---|---|---|---|---|
+| 20 | 3/3 ✅ | 0 % | 56 req/s | 169 ms | 173 ms | 148 ms | 1 022 ms | 508 ms |
+| **25** | **3/3 ✅** | **0 %** | **60 req/s** | **351 ms** | **368 ms** | **350 ms** | **1 265 ms** | **807 ms** |
+| 30 | 0/3 ❌ | 0 % | 60 req/s | 562 ms | 524 ms | 531 ms | 1 350 ms | 681 ms |
+| 35 | 0/3 ❌ | 0 % | 62 req/s | 694 ms | 812 ms | 654 ms | 1 444 ms | 976 ms |
+| 40 | 0/3 ❌ | 0 % | 65 req/s | 889 ms | 891 ms | 884 ms | 1 658 ms | 1 083 ms |
+| 45 | 0/3 ❌ | 0 % | 60 req/s | 1 114 ms | 1 197 ms | 1 173 ms | 1 908 ms | 1 373 ms |
+| *Seuil* | | *≤ 1 %* | | *500 ms* | *500 ms* | *500 ms* | *3 000 ms* | *1 500 ms* |
+
+**Analyse**
+- Le débit n'augmente presque plus après 25 utilisateurs (environ 60 req/s) : le serveur est saturé, les requêtes supplémentaires attendent.
+- Les premières routes à dépasser leur seuil sont les lectures simples (500 ms), pas `/chat`. Explication probable : elles attendent le processeur, occupé par les calculs d'embeddings de `/chat`.
+- Aucune erreur jusqu'à 45 utilisateurs : l'application ralentit, mais ne tombe pas.
+
+**Limites de la mesure**
+- Machine de 4 cœurs. La capacité sur Azure (plan B2, 2 cœurs) n'a pas été mesurée ; elle est probablement plus faible.
+- Le LLM n'est pas appelé. Avec de vraies réponses, le quota Groq (100 requêtes par jour) limite l'usage bien avant le serveur.
+- Les utilisateurs virtuels enchaînent les requêtes sans pause. De vrais étudiants lisent les réponses : le serveur pourrait en accepter davantage.
+
 ## Résultats
 
 Environnement : GitHub Codespaces (4 cœurs, 16 Go de RAM), API + PostgreSQL dans Docker Compose, 10 documents ingérés (186 chunks). Date : 20/12/2026.
