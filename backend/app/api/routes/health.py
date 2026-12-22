@@ -7,6 +7,11 @@ from app.db.session import get_db
 router = APIRouter(tags=["health"])
 
 
+@router.get("/")
+def root() -> dict:
+    return {"service": "Smart University Assistant", "status": "ok", "docs": "/docs"}
+
+
 @router.get("/health")
 def health() -> dict:
     return {"status": "ok"}
