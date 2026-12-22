@@ -1,4 +1,5 @@
 """Tests du lecteur de jeu de questions (evaluation/dataset.py) : sans base, sans modèle."""
+
 import json
 import sys
 from pathlib import Path

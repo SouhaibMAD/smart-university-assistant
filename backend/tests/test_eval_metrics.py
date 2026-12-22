@@ -2,6 +2,7 @@
 
 Chaque résultat attendu est calculé à la main dans le commentaire du test.
 """
+
 import sys
 from pathlib import Path
 

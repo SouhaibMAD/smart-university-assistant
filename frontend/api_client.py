@@ -4,6 +4,7 @@ Périmètre : Hafsa (feature/streamlit-ui).
 Règle : TOUS les appels HTTP passent par ce fichier. Aucun `import streamlit` ici.
 Toute erreur (réseau, délai, code HTTP d'erreur, réponse illisible) devient une `ApiError`.
 """
+
 import os
 
 import requests

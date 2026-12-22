@@ -4,6 +4,7 @@ Périmètre : Hafsa (feature/streamlit-ui).
 Un message est toujours un dictionnaire {"role", "content", "sources", "answered"},
 de la même forme que `MessageOut` de l'API.
 """
+
 from datetime import datetime
 
 import streamlit as st

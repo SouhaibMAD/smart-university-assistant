@@ -1,4 +1,5 @@
 """Tests de evaluation/report.py : synthèse, revue manuelle, reproductibilité (sans réseau)."""
+
 import csv
 import json
 import sys
@@ -62,7 +63,10 @@ def test_config_id_round_trip():
     assert report.config_id(1000, 5, 0.8) == CID
     assert report.config_id(1000, 5, 0.8, "run2") == "cs1000_k5_ms0.80_run2"
     assert report.parse_config_id("cs500_k3_ms0.77") == {
-        "chunk_size": 500, "top_k": 3, "min_score": 0.77, "run": "run1"
+        "chunk_size": 500,
+        "top_k": 3,
+        "min_score": 0.77,
+        "run": "run1",
     }
     assert report.parse_config_id("cs1000_k5_ms0.80_run2")["run"] == "run2"
 

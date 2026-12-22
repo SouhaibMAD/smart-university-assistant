@@ -1,4 +1,5 @@
 """Compteurs Prometheus métier (exposés avec le reste sur GET /metrics)."""
+
 from prometheus_client import Counter
 
 CHAT_REQUESTS = Counter(

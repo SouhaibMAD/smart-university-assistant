@@ -4,6 +4,7 @@ Ils prouvent que la configuration demandée est bien celle que lisent ingestion 
 que la base sua est refusée, et que la reprise (--resume / --retry-errors) choisit les bonnes
 questions.
 """
+
 import sys
 from pathlib import Path
 
@@ -113,8 +114,12 @@ def test_retrieval_only_measures_ranks_without_calling_the_llm(monkeypatch):
     monkeypatch.setattr(retrieval, "retrieve", lambda *a, **k: chunks)
     monkeypatch.setattr(run_eval, "ask", lambda *a, **k: pytest.fail("LLM appelé"))
     q = {
-        "id": "q1", "question": "Frais ?", "answerable": True, "category": "frais",
-        "expected_document": "frais-et-financement.txt", "expected_page": None,
+        "id": "q1",
+        "question": "Frais ?",
+        "answerable": True,
+        "category": "frais",
+        "expected_document": "frais-et-financement.txt",
+        "expected_page": None,
     }
     row = run_eval.evaluate_question(None, q, generate=False)
     assert (row["rank_strict"], row["rank_doc"]) == (2, 2)

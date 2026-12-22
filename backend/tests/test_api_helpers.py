@@ -4,6 +4,7 @@ conftest.py n'est pas dans le périmètre de cette PR : les fixtures sont décla
 fichier de test, et la logique commune est dans ce module.
 Base réelle ; `rag.answer_question` et les embeddings sont remplacés par des faux.
 """
+
 import math
 import random
 import uuid

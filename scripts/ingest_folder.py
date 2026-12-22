@@ -10,9 +10,7 @@ from app.services.ingestion import (
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Ingest PDF and TXT documents from a folder."
-    )
+    parser = argparse.ArgumentParser(description="Ingest PDF and TXT documents from a folder.")
     parser.add_argument(
         "folder",
         nargs="?",
@@ -30,8 +28,7 @@ def main() -> int:
     files = sorted(
         file
         for file in folder.iterdir()
-        if file.is_file()
-        and file.suffix.lower() in {".pdf", ".txt"}
+        if file.is_file() and file.suffix.lower() in {".pdf", ".txt"}
     )
 
     if not files:

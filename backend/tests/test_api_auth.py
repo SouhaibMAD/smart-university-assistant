@@ -31,6 +31,7 @@ def _cleanup():
 
 # ---------- security.py (unitaire) ----------
 
+
 def test_password_is_hashed_with_bcrypt_and_verified():
     hashed = hash_password("secret-pass-1")
     assert hashed != "secret-pass-1"
@@ -63,6 +64,7 @@ def test_decode_rejects_garbage_and_wrong_signature():
 
 
 # ---------- /auth/register ----------
+
 
 def test_register_returns_token_and_student_role():
     username = unique("reg")
@@ -111,6 +113,7 @@ def test_register_stores_a_hash_not_the_password():
 
 # ---------- /auth/login ----------
 
+
 def test_login_success():
     username, _ = register_student("login")
     response = client.post("/auth/login", json={"username": username, "password": PASSWORD})
@@ -130,6 +133,7 @@ def test_login_wrong_password_and_unknown_user_give_same_401():
 
 
 # ---------- /auth/me et dépendances ----------
+
 
 def test_me_returns_user_without_password_hash():
     username, headers = register_student("me")

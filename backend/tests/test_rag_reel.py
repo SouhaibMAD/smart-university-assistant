@@ -3,6 +3,7 @@
 Lancés séparément : pytest -q -m "slow and llm" --tb=line -p no:cacheprovider
 Ignorés (skip) sans GROQ_API_KEY ou si aucun document 'ready' n'est ingéré.
 """
+
 import pytest
 from sqlalchemy import func, select
 

@@ -31,6 +31,4 @@ app.include_router(internal.router)
 # Paliers de latence de http_request_duration_seconds (par route) : par défaut 0,1/0,5/1 s,
 # ce qui plafonne le P95 à 1 s. /chat dure plusieurs secondes : il faut des paliers jusqu'à 30 s
 # pour que l'alerte « P95 de /chat > 3 s » (Grafana, partie 10) puisse se déclencher.
-Instrumentator().instrument(
-    app, latency_lowr_buckets=(0.1, 0.5, 1, 2, 3, 5, 10, 30)
-).expose(app)
+Instrumentator().instrument(app, latency_lowr_buckets=(0.1, 0.5, 1, 2, 3, 5, 10, 30)).expose(app)

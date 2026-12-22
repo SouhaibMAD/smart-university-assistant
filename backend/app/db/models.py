@@ -39,9 +39,7 @@ class User(Base):
         passive_deletes=True,
     )
 
-    __table_args__ = (
-        CheckConstraint("role IN ('admin', 'student')", name="ck_users_role"),
-    )
+    __table_args__ = (CheckConstraint("role IN ('admin', 'student')", name="ck_users_role"),)
 
 
 class Document(Base):
@@ -54,9 +52,7 @@ class Document(Base):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     num_pages: Mapped[int | None] = mapped_column(Integer, nullable=True)
     num_chunks: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(20), default="processing", nullable=False
-    )
+    status: Mapped[str] = mapped_column(String(20), default="processing", nullable=False)
     uploaded_by: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
@@ -113,9 +109,7 @@ class Conversation(Base):
     __tablename__ = "conversations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -134,9 +128,7 @@ class Conversation(Base):
         passive_deletes=True,
     )
 
-    __table_args__ = (
-        Index("ix_conversations_user_id", "user_id"),
-    )
+    __table_args__ = (Index("ix_conversations_user_id", "user_id"),)
 
 
 class Message(Base):

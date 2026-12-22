@@ -1,4 +1,3 @@
-
 import pytest
 
 from app.services.chunking import chunk_pages, chunk_text
@@ -37,11 +36,7 @@ def test_words_are_not_split():
     chunks = chunk_text(text, chunk_size=20, overlap=5)
 
     original_words = set(text.split())
-    chunk_words = {
-        word
-        for chunk in chunks
-        for word in chunk.split()
-    }
+    chunk_words = {word for chunk in chunks for word in chunk.split()}
 
     assert chunk_words.issubset(original_words)
 
@@ -53,7 +48,7 @@ def test_overlap_reuses_previous_words():
     assert len(chunks) >= 2
     assert any(
         set(previous.split()) & set(current.split())
-        for previous, current in zip(chunks, chunks[1:], strict=True)
+        for previous, current in zip(chunks, chunks[1:], strict=False)
     )
 
 

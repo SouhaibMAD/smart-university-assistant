@@ -10,6 +10,16 @@ def test_health():
     assert response.json() == {"status": "ok"}
 
 
+def test_root():
+    response = TestClient(app).get("/")
+    assert response.status_code == 200
+    assert response.json() == {
+        "service": "Smart University Assistant",
+        "status": "ok",
+        "docs": "/docs",
+    }
+
+
 def test_health_rejects_post():
     response = TestClient(app).post("/health")
     assert response.status_code == 405

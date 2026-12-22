@@ -6,6 +6,7 @@ Contrat appelé par la route /chat :
     answer_question(db, question, history) -> RagAnswer
 `history` = derniers messages [{"role": "user"|"assistant", "content": "..."}].
 """
+
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -15,7 +16,8 @@ from sqlalchemy.orm import Session
 from app.services import llm, retrieval
 from app.services.types import REFUSAL_LLM, REFUSAL_THRESHOLD, RagAnswer, RetrievedChunk
 
-NO_ANSWER_TOKEN = "[[NO_ANSWER]]"
+# Marqueur métier du pipeline RAG, pas un mot de passe.
+NO_ANSWER_TOKEN = "[[NO_ANSWER]]"  # nosec B105
 SYSTEM_PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "system_fr.txt"
 REFUSAL_MESSAGE = (
     "Je n'ai pas trouvé cette information dans les documents disponibles. "
@@ -85,14 +87,11 @@ def _standalone_question(
         for m in recent
     )
     messages = [
+        {"role": "system", "content": REWRITE_PROMPT},
         {
-            "role": "system",
-            "content": REWRITE_PROMPT
-            },
-        {
-            "role": "user", 
-            "content": f"CONVERSATION :\n{transcript}\n\nDERNIÈRE QUESTION : {question}"
-            },
+            "role": "user",
+            "content": f"CONVERSATION :\n{transcript}\n\nDERNIÈRE QUESTION : {question}",
+        },
     ]
     try:
         rewritten = llm_fn(messages, temperature=0.0, max_tokens=REWRITE_MAX_TOKENS)

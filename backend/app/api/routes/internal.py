@@ -1,4 +1,5 @@
 """Routes /internal — réservées à n8n (clé X-API-Key, pas de JWT). Périmètre : Yassine."""
+
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query, UploadFile, status

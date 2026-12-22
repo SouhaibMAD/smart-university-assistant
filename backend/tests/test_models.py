@@ -1,4 +1,3 @@
-
 import uuid
 
 import pytest
@@ -112,9 +111,7 @@ def test_duplicate_document_hash_is_rejected():
     sha256 = uuid.uuid4().hex * 2
 
     try:
-        crud.create_document(
-            db, "first.txt", "txt", sha256, 100
-        )
+        crud.create_document(db, "first.txt", "txt", sha256, 100)
 
         db.add(
             Document(
@@ -143,9 +140,7 @@ def test_document_deletion_cascades_to_chunks():
     sha256 = uuid.uuid4().hex * 2
 
     try:
-        document = crud.create_document(
-            db, "cascade_test.txt", "txt", sha256, 100
-        )
+        document = crud.create_document(db, "cascade_test.txt", "txt", sha256, 100)
 
         chunks = crud.add_chunks(
             db,
@@ -168,9 +163,7 @@ def test_document_deletion_cascades_to_chunks():
 
         assert crud.delete_document(db, document.id) is True
 
-        remaining_chunks = db.scalars(
-            select(Chunk).where(Chunk.id.in_(chunk_ids))
-        ).all()
+        remaining_chunks = db.scalars(select(Chunk).where(Chunk.id.in_(chunk_ids))).all()
 
         assert remaining_chunks == []
         assert crud.get_document(db, document.id) is None
@@ -187,9 +180,7 @@ def test_conversation_and_message_crud_operations():
     try:
         user = crud.create_user(db, username, "password_hash")
 
-        conversation = crud.create_conversation(
-            db, user.id, "Test conversation"
-        )
+        conversation = crud.create_conversation(db, user.id, "Test conversation")
 
         assert conversation.id is not None
         assert crud.get_conversation(db, conversation.id) is not None
@@ -223,9 +214,7 @@ def test_conversation_deletion_cascades_to_messages():
 
     try:
         user = crud.create_user(db, username, "password_hash")
-        conversation = crud.create_conversation(
-            db, user.id, "Cascade test"
-        )
+        conversation = crud.create_conversation(db, user.id, "Cascade test")
 
         message = crud.add_message(
             db,
@@ -258,9 +247,7 @@ def test_user_deletion_cascades_to_conversations():
 
     try:
         user = crud.create_user(db, username, "password_hash")
-        conversation = crud.create_conversation(
-            db, user.id, "User cascade test"
-        )
+        conversation = crud.create_conversation(db, user.id, "User cascade test")
 
         conversation_id = conversation.id
 
@@ -289,19 +276,10 @@ def test_database_indexes_exist():
         conversation_indexes = inspector.get_indexes("conversations")
         message_indexes = inspector.get_indexes("messages")
 
-        assert any(
-            index["name"] == "ix_chunks_embedding_hnsw"
-            for index in chunk_indexes
-        )
+        assert any(index["name"] == "ix_chunks_embedding_hnsw" for index in chunk_indexes)
 
-        assert any(
-            index["name"] == "ix_conversations_user_id"
-            for index in conversation_indexes
-        )
+        assert any(index["name"] == "ix_conversations_user_id" for index in conversation_indexes)
 
-        assert any(
-            index["name"] == "ix_messages_conversation_id"
-            for index in message_indexes
-        )
+        assert any(index["name"] == "ix_messages_conversation_id" for index in message_indexes)
     finally:
         db.close()

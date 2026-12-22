@@ -3,6 +3,7 @@
 Périmètre : tech lead (feature/rag-core).
 Point d'attention : retirer le raisonnement éventuel (<think>...</think>) de la réponse.
 """
+
 from functools import lru_cache
 
 from groq import APIConnectionError, APIStatusError, APITimeoutError, Groq
