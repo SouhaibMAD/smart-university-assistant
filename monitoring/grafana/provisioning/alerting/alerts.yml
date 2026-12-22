@@ -1,0 +1,95 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: sua
+  folder: SUA
+  interval: 30s
+  rules:
+  - uid: sua-down
+    title: API indisponible
+    condition: C
+    for: 1m
+    noDataState: Alerting
+    execErrState: Error
+    annotations:
+      summary: API indisponible
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: up{job="sua-api"}
+        instant: true
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+  - uid: sua-p95
+    title: P95 de /chat > 3 s
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: P95 de /chat > 3 s
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="sua-api",handler="/chat"}[5m])))
+        instant: true
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 3
+  - uid: sua-errors
+    title: Erreurs /chat > 5 %
+    condition: C
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Erreurs /chat > 5 %
+    data:
+    - refId: A
+      datasourceUid: prometheus
+      relativeTimeRange:
+        from: 600
+        to: 0
+      model:
+        refId: A
+        expr: 100 * (sum(rate(http_requests_total{job="sua-api",handler="/chat",status=~"5.."}[5m]))
+          or vector(0)) / sum(rate(http_requests_total{job="sua-api",handler="/chat"}[5m]))
+        instant: true
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 5

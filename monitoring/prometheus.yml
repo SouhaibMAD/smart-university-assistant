@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # API en local. Pour Azure : ajouter "scheme: https" et remplacer la cible
+  # par "<app>.azurewebsites.net" (sans https://).
+  - job_name: sua-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+
+  # Cible de contrôle : permet de tester la chaîne sans l'API.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
