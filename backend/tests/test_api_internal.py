@@ -27,9 +27,7 @@ def _isolation(monkeypatch):
 def ask_unanswered(monkeypatch, headers: dict, question: str, answered: bool = False) -> int:
     monkeypatch.setattr(
         "app.services.rag.answer_question",
-        lambda db, q, history=None: make_answer(
-            answer="Réponse.", answered=answered, sources=[]
-        ),
+        lambda db, q, history=None: make_answer(answer="Réponse.", answered=answered, sources=[]),
     )
     response = client.post("/chat", json={"question": question}, headers=headers)
     assert response.status_code == 200, response.text
@@ -37,6 +35,7 @@ def ask_unanswered(monkeypatch, headers: dict, question: str, answered: bool = F
 
 
 # ---------- authentification par clé ----------
+
 
 def test_ingest_without_key_returns_401():
     assert client.post("/internal/ingest", files=txt_file()).status_code == 401
@@ -68,6 +67,7 @@ def test_stats_without_key_returns_401():
 
 # ---------- /internal/ingest ----------
 
+
 def test_ingest_with_key_returns_201_and_no_uploader():
     response = client.post(
         "/internal/ingest", files=txt_file("Document déposé par n8n."), headers=n8n_headers()
@@ -89,6 +89,7 @@ def test_ingest_duplicate_returns_409_and_bad_extension_415():
 
 
 # ---------- /internal/stats/unanswered ----------
+
 
 def test_unanswered_lists_only_unanswered_questions(monkeypatch):
     _, headers = register_student()

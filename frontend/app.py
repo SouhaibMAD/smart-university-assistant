@@ -3,6 +3,7 @@
 Périmètre : Hafsa (feature/streamlit-ui).
 Après connexion, `st.session_state` contient `token`, `username` et `role`.
 """
+
 import streamlit as st
 
 import api_client

@@ -1,4 +1,5 @@
 """Routes /documents — périmètre : Yassine (feature/api-auth-n8n)."""
+
 import logging
 from pathlib import Path
 

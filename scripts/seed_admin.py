@@ -6,6 +6,7 @@ Usage : docker compose exec backend python /scripts/seed_admin.py
 Idempotent : si le compte existe déjà, il n'est ni dupliqué ni modifié
 (le mot de passe n'est jamais écrasé). Le mot de passe n'est jamais affiché.
 """
+
 import os
 import sys
 

@@ -2,6 +2,7 @@
 
 Périmètre : Yassine (feature/api-auth-n8n).
 """
+
 from datetime import datetime, timedelta, timezone
 
 from jose import JWTError, jwt

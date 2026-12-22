@@ -6,6 +6,7 @@ Contrat appelé par la route /chat :
     answer_question(db, question, history) -> RagAnswer
 `history` = derniers messages [{"role": "user"|"assistant", "content": "..."}].
 """
+
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -86,14 +87,11 @@ def _standalone_question(
         for m in recent
     )
     messages = [
+        {"role": "system", "content": REWRITE_PROMPT},
         {
-            "role": "system",
-            "content": REWRITE_PROMPT
-            },
-        {
-            "role": "user", 
-            "content": f"CONVERSATION :\n{transcript}\n\nDERNIÈRE QUESTION : {question}"
-            },
+            "role": "user",
+            "content": f"CONVERSATION :\n{transcript}\n\nDERNIÈRE QUESTION : {question}",
+        },
     ]
     try:
         rewritten = llm_fn(messages, temperature=0.0, max_tokens=REWRITE_MAX_TOKENS)

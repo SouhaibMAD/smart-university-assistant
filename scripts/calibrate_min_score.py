@@ -4,7 +4,7 @@ Usage (depuis backend/, db allumée, corpus déjà ingéré) :
     $env:PYTHONPATH="."
     python ..\\scripts\\calibrate_min_score.py
 
-Format JSONL : 
+Format JSONL :
 {
     "id": "c01",
     "question": "...",
@@ -13,6 +13,7 @@ Format JSONL :
 }
 Le score mesuré est le cosinus du meilleur chunk (top-1), SANS filtre de seuil.
 """
+
 import json
 import statistics
 import sys

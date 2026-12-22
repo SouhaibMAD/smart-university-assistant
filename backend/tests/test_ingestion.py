@@ -1,4 +1,3 @@
-
 import hashlib
 import uuid
 
@@ -41,9 +40,7 @@ def create_pdf(text=None):
 def cleanup_document(db, data):
     sha256 = hashlib.sha256(data).hexdigest()
 
-    document = db.scalar(
-        select(Document).where(Document.sha256 == sha256)
-    )
+    document = db.scalar(select(Document).where(Document.sha256 == sha256))
 
     if document is not None:
         db.delete(document)
@@ -119,9 +116,7 @@ def test_ingest_txt_success():
         assert document.num_pages is None
 
         actual_chunks = db.scalar(
-            select(func.count())
-            .select_from(Chunk)
-            .where(Chunk.document_id == document.id)
+            select(func.count()).select_from(Chunk).where(Chunk.document_id == document.id)
         )
 
         assert actual_chunks == document.num_chunks
@@ -158,16 +153,12 @@ def test_duplicate_document_is_rejected():
     db = SessionLocal()
 
     try:
-        first = ingest_document(
-            db, data, "first.txt", None, fake_embeddings
-        )
+        first = ingest_document(db, data, "first.txt", None, fake_embeddings)
 
         assert first.status == "ready"
 
         with pytest.raises(DuplicateDocumentError):
-            ingest_document(
-                db, data, "second.txt", None, fake_embeddings
-            )
+            ingest_document(db, data, "second.txt", None, fake_embeddings)
 
     finally:
         cleanup_document(db, data)
@@ -182,9 +173,7 @@ def test_embedding_error_creates_failed_document_without_chunks():
         raise RuntimeError("Simulated embedding failure")
 
     try:
-        with pytest.raises(
-            RuntimeError, match="Simulated embedding failure"
-        ):
+        with pytest.raises(RuntimeError, match="Simulated embedding failure"):
             ingest_document(
                 db,
                 data,
@@ -195,18 +184,14 @@ def test_embedding_error_creates_failed_document_without_chunks():
 
         sha256 = hashlib.sha256(data).hexdigest()
 
-        document = db.scalar(
-            select(Document).where(Document.sha256 == sha256)
-        )
+        document = db.scalar(select(Document).where(Document.sha256 == sha256))
 
         assert document is not None
         assert document.status == "failed"
         assert document.num_chunks == 0
 
         actual_chunks = db.scalar(
-            select(func.count())
-            .select_from(Chunk)
-            .where(Chunk.document_id == document.id)
+            select(func.count()).select_from(Chunk).where(Chunk.document_id == document.id)
         )
 
         assert actual_chunks == 0
@@ -234,9 +219,7 @@ def test_wrong_embedding_dimension_is_rejected():
             )
 
         sha256 = hashlib.sha256(data).hexdigest()
-        document = db.scalar(
-            select(Document).where(Document.sha256 == sha256)
-        )
+        document = db.scalar(select(Document).where(Document.sha256 == sha256))
 
         assert document is not None
         assert document.status == "failed"
@@ -265,9 +248,7 @@ def test_wrong_number_of_embeddings_is_rejected():
             )
 
         sha256 = hashlib.sha256(data).hexdigest()
-        document = db.scalar(
-            select(Document).where(Document.sha256 == sha256)
-        )
+        document = db.scalar(select(Document).where(Document.sha256 == sha256))
 
         assert document is not None
         assert document.status == "failed"
@@ -278,7 +259,6 @@ def test_wrong_number_of_embeddings_is_rejected():
         db.close()
 
 
-
 def test_retry_after_failed_ingestion():
     data = unique_text("Retry ingestion test").encode("utf-8")
     db = SessionLocal()
@@ -287,9 +267,7 @@ def test_retry_after_failed_ingestion():
         raise RuntimeError("Simulated embedding failure")
 
     try:
-        with pytest.raises(
-            RuntimeError, match="Simulated embedding failure"
-        ):
+        with pytest.raises(RuntimeError, match="Simulated embedding failure"):
             ingest_document(
                 db,
                 data,
@@ -310,9 +288,7 @@ def test_retry_after_failed_ingestion():
 
         sha256 = hashlib.sha256(data).hexdigest()
         count = db.scalar(
-            select(func.count())
-            .select_from(Document)
-            .where(Document.sha256 == sha256)
+            select(func.count()).select_from(Document).where(Document.sha256 == sha256)
         )
 
         assert count == 1

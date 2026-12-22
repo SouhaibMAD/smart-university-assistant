@@ -29,6 +29,7 @@ Seuils : --min-recall, --min-precision, --max-false-refusal (ou variables d'envi
 RAGAS_MIN_RECALL, RAGAS_MIN_PRECISION, RAGAS_MAX_FALSE_REFUSAL, utiles pour la partie 11 du TP).
 Code de sortie 1 si aucune configuration ne passe la porte de validation.
 """
+
 import argparse
 import csv
 import json
@@ -255,7 +256,8 @@ def summary_markdown(summaries: list[dict], best: dict | None, thresholds: dict)
         )
     lines.append("")
     lines.append(
-        f"Configuration retenue : `{best['config_id']}`." if best
+        f"Configuration retenue : `{best['config_id']}`."
+        if best
         else "Aucune configuration ne passe la porte de validation."
     )
     return "\n".join(lines) + "\n"
@@ -264,8 +266,9 @@ def summary_markdown(summaries: list[dict], best: dict | None, thresholds: dict)
 def write_outputs(summaries, details, best, thresholds, out_dir: Path, config_path: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     with open(out_dir / "ragas_summary.csv", "w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=SUMMARY_COLUMNS, extrasaction="ignore",
-                                lineterminator="\n")
+        writer = csv.DictWriter(
+            fh, fieldnames=SUMMARY_COLUMNS, extrasaction="ignore", lineterminator="\n"
+        )
         writer.writeheader()
         for s in summaries:
             writer.writerow({k: "" if s.get(k) is None else s[k] for k in SUMMARY_COLUMNS})
@@ -273,22 +276,32 @@ def write_outputs(summaries, details, best, thresholds, out_dir: Path, config_pa
         summary_markdown(summaries, best, thresholds), encoding="utf-8"
     )
     with open(out_dir / "ragas_details.csv", "w", encoding="utf-8", newline="") as fh:
-        fields = ["config_id", "id", "context_recall", "context_precision",
-                  "retrieved_context_ids", "reference_context_ids"]
+        fields = [
+            "config_id",
+            "id",
+            "context_recall",
+            "context_precision",
+            "retrieved_context_ids",
+            "reference_context_ids",
+        ]
         writer = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for cid, rows in details.items():
             for r in rows:
-                writer.writerow({
-                    "config_id": cid,
-                    "id": r["id"],
-                    "context_recall": r["context_recall"],
-                    "context_precision": round(r["context_precision"], 4),
-                    "retrieved_context_ids": json.dumps(r["retrieved_context_ids"],
-                                                        ensure_ascii=False),
-                    "reference_context_ids": json.dumps(r["reference_context_ids"],
-                                                        ensure_ascii=False),
-                })
+                writer.writerow(
+                    {
+                        "config_id": cid,
+                        "id": r["id"],
+                        "context_recall": r["context_recall"],
+                        "context_precision": round(r["context_precision"], 4),
+                        "retrieved_context_ids": json.dumps(
+                            r["retrieved_context_ids"], ensure_ascii=False
+                        ),
+                        "reference_context_ids": json.dumps(
+                            r["reference_context_ids"], ensure_ascii=False
+                        ),
+                    }
+                )
     if best and config_path:
         from importlib.metadata import version
 
@@ -311,8 +324,9 @@ def write_outputs(summaries, details, best, thresholds, out_dir: Path, config_pa
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
         config_path.parent.mkdir(parents=True, exist_ok=True)
-        config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n",
-                               encoding="utf-8")
+        config_path.write_text(
+            json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
 
 
 # ---------------------------------------------------------------- ligne de commande
@@ -324,17 +338,33 @@ def _env_float(name: str, default: float) -> float:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Évaluation RAGAS et porte de validation.")
     parser.add_argument("--results-dir", type=Path, default=report.RESULTS_DIR)
-    parser.add_argument("--config", action="append", dest="configs", metavar="CONFIG_ID",
-                        help="configuration(s) à évaluer (défaut : toutes celles du dossier)")
-    parser.add_argument("--min-recall", type=float,
-                        default=_env_float("RAGAS_MIN_RECALL", DEFAULT_MIN_RECALL))
-    parser.add_argument("--min-precision", type=float,
-                        default=_env_float("RAGAS_MIN_PRECISION", DEFAULT_MIN_PRECISION))
-    parser.add_argument("--max-false-refusal", type=float,
-                        default=_env_float("RAGAS_MAX_FALSE_REFUSAL", DEFAULT_MAX_FALSE_REFUSAL))
-    parser.add_argument("--output", type=Path, metavar="rag_config.json",
-                        help="écrit la configuration retenue (artefact de la CI) ; "
-                        "sans cette option, seules les synthèses sont écrites")
+    parser.add_argument(
+        "--config",
+        action="append",
+        dest="configs",
+        metavar="CONFIG_ID",
+        help="configuration(s) à évaluer (défaut : toutes celles du dossier)",
+    )
+    parser.add_argument(
+        "--min-recall", type=float, default=_env_float("RAGAS_MIN_RECALL", DEFAULT_MIN_RECALL)
+    )
+    parser.add_argument(
+        "--min-precision",
+        type=float,
+        default=_env_float("RAGAS_MIN_PRECISION", DEFAULT_MIN_PRECISION),
+    )
+    parser.add_argument(
+        "--max-false-refusal",
+        type=float,
+        default=_env_float("RAGAS_MAX_FALSE_REFUSAL", DEFAULT_MAX_FALSE_REFUSAL),
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        metavar="rag_config.json",
+        help="écrit la configuration retenue (artefact de la CI) ; "
+        "sans cette option, seules les synthèses sont écrites",
+    )
     return parser
 
 
@@ -362,7 +392,9 @@ def main(argv: list[str] | None = None) -> int:
         details[cid] = scored
         log.info(
             "%s : rappel %.3f, précision %.3f, faux refus %s -> %s%s",
-            cid, summary["context_recall"], summary["context_precision"],
+            cid,
+            summary["context_recall"],
+            summary["context_precision"],
             _fmt(summary["false_refusal_rate"], True),
             "OK" if summary["passed"] else "ÉCHEC",
             "" if summary["passed"] else f" ({'; '.join(summary['failures'])})",
@@ -373,8 +405,11 @@ def main(argv: list[str] | None = None) -> int:
     if best is None:
         log.error("Validation RAGAS : ÉCHEC, aucune configuration ne passe la porte.")
         return 1
-    log.info("Validation RAGAS : OK, configuration retenue %s%s", best["config_id"],
-             f" -> {args.output}" if args.output else "")
+    log.info(
+        "Validation RAGAS : OK, configuration retenue %s%s",
+        best["config_id"],
+        f" -> {args.output}" if args.output else "",
+    )
     return 0
 
 

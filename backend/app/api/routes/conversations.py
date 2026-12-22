@@ -1,4 +1,5 @@
 """Routes /conversations — périmètre : Yassine (feature/api-auth-n8n)."""
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 

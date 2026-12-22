@@ -5,6 +5,7 @@ Usage (depuis backend/, db allumée, GROQ_API_KEY dans backend/.env) :
     python ..\\scripts\\check_guardrail.py
 Coût : 1 appel Groq par question qui passe le seuil (max 30).
 """
+
 import json
 import time
 from pathlib import Path
@@ -16,8 +17,9 @@ DATA = Path(__file__).resolve().parent.parent / "data" / "eval" / "calibration.j
 
 
 def main() -> None:
-    rows = [json.loads(line) 
-            for line in DATA.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        json.loads(line) for line in DATA.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
     faux_refus, faux_reponses, sans_citation = [], [], []
     n_ok = n_ko = n_cite = n_answered = 0
 
@@ -50,8 +52,7 @@ def main() -> None:
     print(f"Refus correct : {n_ko - len(faux_reponses)}/{n_ko}  \
           (réponses suspectes : {faux_reponses})")
     print(f"Faux refus    : {len(faux_refus)}/{n_ok}  ({faux_refus})")
-    print(
-        f"Citations '(Source : ...)' dans les réponses données : {n_cite}/{n_answered}  \
+    print(f"Citations '(Source : ...)' dans les réponses données : {n_cite}/{n_answered}  \
             (manquantes : {sans_citation})")
 
 

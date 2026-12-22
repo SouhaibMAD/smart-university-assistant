@@ -1,4 +1,5 @@
 """Types partagés entre les services. Propriété du tech lead."""
+
 from dataclasses import dataclass, field
 
 

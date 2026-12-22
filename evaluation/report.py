@@ -9,6 +9,7 @@ Fichiers lus dans evaluation/results/ :
     manual_review_<config>_scores.json   fidélité / exactitude (après annotation humaine)
 Fichiers écrits : summary.csv, summary.json, summary.md, manual_review_<config>.csv.
 """
+
 import csv
 import json
 import random

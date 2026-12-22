@@ -7,6 +7,7 @@ Vocabulaire :
 - les taux sont des fractions entre 0 et 1 (l'affichage en pourcentage se fait ailleurs) ;
 - une fonction renvoie None quand il n'y a aucune donnée pour la calculer (jamais un faux 0).
 """
+
 import math
 import statistics
 

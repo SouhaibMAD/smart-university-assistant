@@ -1,4 +1,5 @@
 """Routes /chat — périmètre : Yassine (feature/api-auth-n8n)."""
+
 import logging
 import time
 
@@ -73,9 +74,7 @@ def chat(
     ]
 
     if conversation is None:
-        conversation = crud.create_conversation(
-            db, user.id, payload.question[:TITLE_MAX_CHARS]
-        )
+        conversation = crud.create_conversation(db, user.id, payload.question[:TITLE_MAX_CHARS])
 
     crud.add_message(db, conversation.id, "user", payload.question)
     crud.add_message(

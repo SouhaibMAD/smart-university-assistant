@@ -88,8 +88,8 @@ def test_delete_own_conversation_returns_204_and_removes_messages():
     assert gone.status_code == 404
     with SessionLocal() as db:
         remaining = db.scalar(
-            select(func.count()).select_from(Message).where(
-                Message.conversation_id == conversation_id
-            )
+            select(func.count())
+            .select_from(Message)
+            .where(Message.conversation_id == conversation_id)
         )
     assert remaining == 0

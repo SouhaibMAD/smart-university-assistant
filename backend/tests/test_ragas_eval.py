@@ -3,6 +3,7 @@
 Sans base, sans modèle, sans réseau. Les tests qui calculent les scores avec la bibliothèque
 RAGAS sont ignorés si elle n'est pas installée (pip install -r evaluation/requirements-ragas.txt).
 """
+
 import csv
 import json
 import sys
@@ -25,8 +26,13 @@ def _top10(*passages):
 
 def _row(qid, answerable, doc=None, page=None, top10="[]", top1=None):
     return {
-        "id": qid, "question": f"question {qid} ?", "answerable": answerable,
-        "expected_document": doc, "expected_page": page, "top10": top10, "top1_score": top1,
+        "id": qid,
+        "question": f"question {qid} ?",
+        "answerable": answerable,
+        "expected_document": doc,
+        "expected_page": page,
+        "top10": top10,
+        "top1_score": top1,
     }
 
 
@@ -79,11 +85,21 @@ def test_below_threshold_rate():
 
 
 # ---------------------------------------------------------------- porte et sélection
-def _summary(cid="cs1000_k5_ms0.80", recall=0.9, precision=0.3, false_refusal=0.0, run="run1",
-             unanswerable=0.2):
+def _summary(
+    cid="cs1000_k5_ms0.80",
+    recall=0.9,
+    precision=0.3,
+    false_refusal=0.0,
+    run="run1",
+    unanswerable=0.2,
+):
     s = {
-        "config_id": cid, "context_recall": recall, "context_precision": precision,
-        "false_refusal_rate": false_refusal, "unanswerable_refusal_rate": unanswerable, "run": run,
+        "config_id": cid,
+        "context_recall": recall,
+        "context_precision": precision,
+        "false_refusal_rate": false_refusal,
+        "unanswerable_refusal_rate": unanswerable,
+        "run": run,
     }
     s["failures"] = ragas_eval.gate_failures(s, THRESHOLDS)
     s["passed"] = not s["failures"]
@@ -103,12 +119,14 @@ def test_gate_rejects_each_violated_threshold(kwargs):
 
 
 def test_select_best_prefers_recall_then_precision_and_ignores_repeats_and_failures():
-    best = ragas_eval.select_best([
-        _summary("cs1000_k5_ms0.80", recall=0.90, precision=0.30),
-        _summary("cs500_k3_ms0.80", recall=0.925, precision=0.50),
-        _summary("cs1000_k5_ms0.80_run2", recall=0.99, precision=0.99, run="run2"),
-        _summary("cs1000_k5_ms0.83", recall=0.70, precision=0.99),
-    ])
+    best = ragas_eval.select_best(
+        [
+            _summary("cs1000_k5_ms0.80", recall=0.90, precision=0.30),
+            _summary("cs500_k3_ms0.80", recall=0.925, precision=0.50),
+            _summary("cs1000_k5_ms0.80_run2", recall=0.99, precision=0.99, run="run2"),
+            _summary("cs1000_k5_ms0.83", recall=0.70, precision=0.99),
+        ]
+    )
     assert best["config_id"] == "cs500_k3_ms0.80"
     assert ragas_eval.select_best([_summary(recall=0.5)]) is None
 
@@ -116,12 +134,22 @@ def test_select_best_prefers_recall_then_precision_and_ignores_repeats_and_failu
 # ---------------------------------------------------------------- avec la bibliothèque RAGAS
 def test_ragas_scores_match_the_definition():
     pytest.importorskip("ragas")
-    scored = ragas_eval.score_samples([
-        {"id": "q1", "user_input": "q", "retrieved_context_ids": ["a#p1", "a#p2", "a#p1"],
-         "reference_context_ids": ["a#p1"]},
-        {"id": "q2", "user_input": "q", "retrieved_context_ids": [],
-         "reference_context_ids": ["a#p1"]},
-    ])
+    scored = ragas_eval.score_samples(
+        [
+            {
+                "id": "q1",
+                "user_input": "q",
+                "retrieved_context_ids": ["a#p1", "a#p2", "a#p1"],
+                "reference_context_ids": ["a#p1"],
+            },
+            {
+                "id": "q2",
+                "user_input": "q",
+                "retrieved_context_ids": [],
+                "reference_context_ids": ["a#p1"],
+            },
+        ]
+    )
     # précision : 1 bonne page sur 2 pages distinctes ; rappel : la référence est retrouvée
     assert scored[0]["context_precision"] == pytest.approx(0.5)
     assert scored[0]["context_recall"] == 1.0
@@ -131,8 +159,14 @@ def test_ragas_scores_match_the_definition():
 
 def _write_config(results_dir: Path, cid: str, rows: list[dict]) -> None:
     cfg = report.parse_config_id(cid)
-    meta = {"n_questions": len(rows), "chunk_size": cfg["chunk_size"], "chunk_overlap": 150,
-            "top_k": cfg["top_k"], "min_score": cfg["min_score"], "embedding_model": "e5"}
+    meta = {
+        "n_questions": len(rows),
+        "chunk_size": cfg["chunk_size"],
+        "chunk_overlap": 150,
+        "top_k": cfg["top_k"],
+        "min_score": cfg["min_score"],
+        "embedding_model": "e5",
+    }
     report.meta_path(cid, results_dir).write_text(json.dumps(meta), encoding="utf-8")
     full = [{"question": r["question"], "status": "error", **r} for r in rows]
     report.write_results(report.results_path(cid, results_dir), full)

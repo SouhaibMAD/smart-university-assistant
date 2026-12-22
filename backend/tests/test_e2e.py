@@ -5,6 +5,7 @@ Vrai modèle d'embeddings et vrai LLM Groq : aucun faux. Lancement séparé :
 Ignoré (skip) si GROQ_API_KEY est vide, AVANT tout chargement de modèle (skipif évalué à la
 collecte). Le document importé porte le préfixe apitest_ et est supprimé dans un bloc finally.
 """
+
 import uuid
 
 import pytest

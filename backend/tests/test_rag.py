@@ -7,8 +7,12 @@ from app.services.types import REFUSAL_LLM, REFUSAL_THRESHOLD, RetrievedChunk
 
 def _chunk(content="Le maximum est de 3 absences.", page=12, score=0.8) -> RetrievedChunk:
     return RetrievedChunk(
-        chunk_id=1, document_id=1, document_name="reglement.pdf",
-        page=page, content=content, score=score,
+        chunk_id=1,
+        document_id=1,
+        document_name="reglement.pdf",
+        page=page,
+        content=content,
+        score=score,
     )
 
 
@@ -27,7 +31,8 @@ def test_aucun_chunk_refuse_sans_appeler_le_llm():
 def test_reponse_normale_avec_sources():
     chunks = [_chunk()]
     res = rag.answer_question(
-        None, "Combien d'absences ?",
+        None,
+        "Combien d'absences ?",
         retrieve_fn=lambda *_: chunks,
         llm_fn=lambda _m: "  3 absences (Source : reglement.pdf, p. 12).  ",
     )
@@ -56,8 +61,11 @@ def test_messages_construits_correctement():
     history = [{"role": "user", "content": f"q{i}"} for i in range(10)]
     history.append({"role": "system", "content": "intrus"})  # rôle invalide ignoré
     rag.answer_question(
-        None, "Ma question ?", history=history,
-        retrieve_fn=lambda *_: [_chunk(page=None)], llm_fn=fake_llm,
+        None,
+        "Ma question ?",
+        history=history,
+        retrieve_fn=lambda *_: [_chunk(page=None)],
+        llm_fn=fake_llm,
     )
     msgs = captured["m"]
     assert msgs[0]["role"] == "system"
@@ -81,10 +89,15 @@ def test_prompt_systeme_charge():
     prompt = rag._load_system_prompt()
     assert "[[NO_ANSWER]]" in prompt
 
+
 def _c(name: str, page: int | None, score: float = 0.8) -> RetrievedChunk:
     return RetrievedChunk(
-        chunk_id=page or 0, document_id=1, document_name=name,
-        page=page, content="x", score=score,
+        chunk_id=page or 0,
+        document_id=1,
+        document_name=name,
+        page=page,
+        content="x",
+        score=score,
     )
 
 
@@ -108,8 +121,11 @@ def test_question_de_suivi_reecrite_pour_le_retrieval():
         return "Réponse (Source : reglement.pdf, p. 12)."
 
     res = rag.answer_question(
-        None, "Et pour les rattrapages ?", history=HISTORY,
-        retrieve_fn=fake_retrieve, llm_fn=fake_llm,
+        None,
+        "Et pour les rattrapages ?",
+        history=HISTORY,
+        retrieve_fn=fake_retrieve,
+        llm_fn=fake_llm,
     )
     assert seen["q"] == "Quel est le délai de réclamation pour les rattrapages ?"
     assert len(calls) == 2
@@ -142,8 +158,11 @@ def test_reecriture_en_echec_retombe_sur_la_question_brute():
         return "ok"
 
     rag.answer_question(
-        None, "Et pour les rattrapages ?", history=HISTORY,
-        retrieve_fn=fake_retrieve, llm_fn=fake_llm,
+        None,
+        "Et pour les rattrapages ?",
+        history=HISTORY,
+        retrieve_fn=fake_retrieve,
+        llm_fn=fake_llm,
     )
     assert seen["q"] == "Et pour les rattrapages ?"
 
