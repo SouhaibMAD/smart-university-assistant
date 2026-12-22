@@ -14,7 +14,7 @@ def root() -> dict:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok"}
+    return {'status':   'ok'}
 
 
 @router.get("/health/db")
