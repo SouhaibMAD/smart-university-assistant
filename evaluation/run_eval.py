@@ -21,6 +21,7 @@ Comment la configuration testée est appliquée, sans modifier le backend :
     chunk_overlap À L'APPEL, retrieve lit top_k et min_score À L'APPEL. On modifie donc cet objet
     en mémoire (apply_config) avant d'ingérer et de poser les questions.
 """
+
 import argparse
 import json
 import logging
@@ -183,7 +184,8 @@ def ensure_corpus(session_factory, settings) -> tuple[int, int]:
         if current != wanted or n_ready != len(files):
             log.info(
                 "Ingestion du corpus (%d fichiers, chunk_size=%d)...",
-                len(files), settings.chunk_size,
+                len(files),
+                settings.chunk_size,
             )
             db.execute(delete(Document))
             db.commit()
@@ -332,8 +334,15 @@ def evaluate_question(db, q: dict, generate: bool = True) -> dict:
 
 
 # ---------------------------------------------------------------- une configuration
-def write_meta(cfg: EvalConfig, settings, n_chunks: int, max_len: int, n_questions: int,
-               results_dir: Path, database: str) -> None:
+def write_meta(
+    cfg: EvalConfig,
+    settings,
+    n_chunks: int,
+    max_len: int,
+    n_questions: int,
+    results_dir: Path,
+    database: str,
+) -> None:
     meta = {
         "config_id": cfg.cid,
         "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -356,8 +365,9 @@ def write_meta(cfg: EvalConfig, settings, n_chunks: int, max_len: int, n_questio
     path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def questions_to_run(questions: list[dict], existing: dict[str, dict], resume: bool,
-                     retry_errors: bool) -> list[dict]:
+def questions_to_run(
+    questions: list[dict], existing: dict[str, dict], resume: bool, retry_errors: bool
+) -> list[dict]:
     """Questions à (re)poser selon les lignes déjà enregistrées."""
     todo = []
     for q in questions:
@@ -406,8 +416,16 @@ def run_config(
         "Configuration effective %s : base=%s chunk_size=%d chunk_overlap=%d top_k=%d "
         "min_score=%.2f modèle=%s | %d chunks (le plus long : %d caractères) "
         "| %d question(s) à poser",
-        cfg.cid, engine.url.database, settings.chunk_size, settings.chunk_overlap, settings.top_k,
-        settings.min_score, settings.embedding_model, n_chunks, max_len, len(todo),
+        cfg.cid,
+        engine.url.database,
+        settings.chunk_size,
+        settings.chunk_overlap,
+        settings.top_k,
+        settings.min_score,
+        settings.embedding_model,
+        n_chunks,
+        max_len,
+        len(todo),
     )
     write_meta(cfg, settings, n_chunks, max_len, len(questions), results_dir, engine.url.database)
 
@@ -428,8 +446,15 @@ def run_config(
             report.write_results(path, ordered)  # écrit au fil de l'eau : --resume possible
             log.info(
                 "[%s %d/%d] %s answered=%s cause=%s rang_strict=%s %s ms %s",
-                cfg.cid, n, len(todo), q["id"], row["answered"], row["refusal_cause"],
-                row["rank_strict"], row["latency_ms"], row["status"],
+                cfg.cid,
+                n,
+                len(todo),
+                q["id"],
+                row["answered"],
+                row["refusal_cause"],
+                row["rank_strict"],
+                row["latency_ms"],
+                row["status"],
             )
     engine.dispose()
 
@@ -440,15 +465,19 @@ def run_config(
         measured = all(r.get("top10") not in (None, "", "[]") for r in final)
         complete = len(final) == len(questions) and measured
         if not complete:
-            log.warning("%s : retrieval incomplet (%d/%d lignes).", cfg.cid, len(final),
-                        len(questions))
+            log.warning(
+                "%s : retrieval incomplet (%d/%d lignes).", cfg.cid, len(final), len(questions)
+            )
         return complete
     complete = len(final) == len(questions) and all(r["status"] != "error" for r in final)
     if not complete:
         n_err = sum(r["status"] == "error" for r in final)
         log.warning(
             "%s INCOMPLÈTE : %d/%d lignes, %d en erreur.",
-            cfg.cid, len(final), len(questions), n_err,
+            cfg.cid,
+            len(final),
+            len(questions),
+            n_err,
         )
     elif cfg == REFERENCE:
         review = report.write_review_file(cfg.cid, questions, results_dir)
@@ -480,10 +509,14 @@ def run_followups(results_dir: Path, database: str = EVAL_DATABASE) -> list[dict
         ask(db, WARMUP_QUESTION, [])
         for conv in load_followups():
             first, _, _, err1 = ask(db, conv["turn1"], [])
-            history = [] if first is None else [
-                {"role": "user", "content": conv["turn1"]},
-                {"role": "assistant", "content": first.answer},
-            ]
+            history = (
+                []
+                if first is None
+                else [
+                    {"role": "user", "content": conv["turn1"]},
+                    {"role": "assistant", "content": first.answer},
+                ]
+            )
             second, latency, rec, err2 = ask(db, conv["turn2"], history)
             expected = conv["expected_document"]
             expected = expected if isinstance(expected, list) else [expected]
@@ -511,7 +544,9 @@ def run_followups(results_dir: Path, database: str = EVAL_DATABASE) -> list[dict
             )
             log.info(
                 "%s : réécrit=%s → %r",
-                conv["id"], cases[-1]["rewritten"], cases[-1]["search_query_turn2"],
+                conv["id"],
+                cases[-1]["rewritten"],
+                cases[-1]["search_query_turn2"],
             )
     engine.dispose()
     payload = {
@@ -557,7 +592,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--retry-errors", action="store_true")
     parser.add_argument(
-        "--retrieval-only", action="store_true",
+        "--retrieval-only",
+        action="store_true",
         help="mesure le retrieval sans appeler le LLM (quota) ; compléter avec --retry-errors",
     )
     parser.add_argument("--embedding-model")
@@ -584,8 +620,14 @@ def main(argv: list[str] | None = None) -> int:
         cid = report.review_config_from_path(args.score_manual_review)
         out = results_dir / f"manual_review_{cid}_scores.json"
         out.write_text(json.dumps(scores, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        log.info("%s : fidélité %d/%d, exactitude %d/%d", cid, scores["faithful"], scores["n"],
-                 scores["correct"], scores["n"])
+        log.info(
+            "%s : fidélité %d/%d, exactitude %d/%d",
+            cid,
+            scores["faithful"],
+            scores["n"],
+            scores["correct"],
+            scores["n"],
+        )
         regenerate_report(results_dir)
         return 0
 
@@ -602,8 +644,13 @@ def main(argv: list[str] | None = None) -> int:
         incomplete = []
         for cfg in experiment_plan():
             ok = run_config(
-                cfg, questions, results_dir, resume=True, retry_errors=args.retry_errors,
-                embedding_model=args.embedding_model, database=args.database,
+                cfg,
+                questions,
+                results_dir,
+                resume=True,
+                retry_errors=args.retry_errors,
+                embedding_model=args.embedding_model,
+                database=args.database,
                 retrieval_only=args.retrieval_only,
             )
             if not ok:
@@ -621,9 +668,17 @@ def main(argv: list[str] | None = None) -> int:
             "--chunk-size, --top-k et --min-score sont requis (ou un mode : --all, --report...)."
         )
     cfg = EvalConfig(args.chunk_size, args.top_k, args.min_score, args.run_label)
-    ok = run_config(cfg, questions, results_dir, resume=args.resume, retry_errors=args.retry_errors,
-                    limit=args.limit, embedding_model=args.embedding_model, database=args.database,
-                    retrieval_only=args.retrieval_only)
+    ok = run_config(
+        cfg,
+        questions,
+        results_dir,
+        resume=args.resume,
+        retry_errors=args.retry_errors,
+        limit=args.limit,
+        embedding_model=args.embedding_model,
+        database=args.database,
+        retrieval_only=args.retrieval_only,
+    )
     regenerate_report(results_dir)
     return 0 if ok else 1
 

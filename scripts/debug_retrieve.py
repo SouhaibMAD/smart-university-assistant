@@ -4,6 +4,7 @@ Usage (depuis backend/, db allumée) :
     $env:PYTHONPATH="."
     python ..\\scripts\\debug_retrieve.py "ma question 1" "ma question 2"
 """
+
 import sys
 
 from app.db.session import SessionLocal

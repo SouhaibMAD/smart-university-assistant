@@ -16,8 +16,10 @@ from app.services.types import PageText
 class DuplicateDocumentError(Exception):
     pass
 
+
 class UnreadableDocumentError(Exception):
     pass
+
 
 def extract_pages(data: bytes, filename: str) -> list[PageText]:
     if not data:
@@ -34,12 +36,9 @@ def extract_pages(data: bytes, filename: str) -> list[PageText]:
         text = text.strip()
 
         if not text:
-            raise UnreadableDocumentError(
-                "Le fichier TXT ne contient aucun texte exploitable."
-            )
+            raise UnreadableDocumentError("Le fichier TXT ne contient aucun texte exploitable.")
 
         return [PageText(page=None, text=text)]
-
 
     if extension == ".pdf":
         try:
@@ -50,14 +49,11 @@ def extract_pages(data: bytes, filename: str) -> list[PageText]:
                     text = pdf_page.get_text("text").strip()
 
                     if text:
-                        pages.append(
-                            PageText(page=page_number, text=text)
-                        )
+                        pages.append(PageText(page=page_number, text=text))
 
                 if not pages:
                     raise UnreadableDocumentError(
-                        "Le PDF ne contient aucun texte extractible. "
-                        "Il est peut-être scanné."
+                        "Le PDF ne contient aucun texte extractible. " "Il est peut-être scanné."
                     )
 
                 return pages
@@ -65,16 +61,11 @@ def extract_pages(data: bytes, filename: str) -> list[PageText]:
         except UnreadableDocumentError:
             raise
         except Exception as exc:
-            raise UnreadableDocumentError(
-                "Impossible de lire le fichier PDF."
-            ) from exc
-
+            raise UnreadableDocumentError("Impossible de lire le fichier PDF.") from exc
 
     raise UnreadableDocumentError(
-        f"Format non supporté : {extension or 'inconnu'}. "
-        "Formats acceptés : PDF et TXT."
+        f"Format non supporté : {extension or 'inconnu'}. " "Formats acceptés : PDF et TXT."
     )
-
 
 
 def ingest_document(
@@ -85,20 +76,15 @@ def ingest_document(
     embed_fn: Callable[[list[str]], list[list[float]]] | None = None,
 ) -> "Document":
 
-
     settings = get_settings()
     sha256 = hashlib.sha256(data).hexdigest()
     file_type = Path(filename).suffix.lower().lstrip(".")
 
-    existing = db.scalar(
-        select(Document).where(Document.sha256 == sha256)
-    )
+    existing = db.scalar(select(Document).where(Document.sha256 == sha256))
 
     if existing is not None:
         if existing.status != "failed":
-            raise DuplicateDocumentError(
-                f"Ce document existe déjà : {filename}"
-            )
+            raise DuplicateDocumentError(f"Ce document existe déjà : {filename}")
 
         db.delete(existing)
         db.commit()
@@ -111,9 +97,7 @@ def ingest_document(
     )
 
     if not drafts:
-        raise UnreadableDocumentError(
-            "Aucun chunk exploitable n'a été généré."
-        )
+        raise UnreadableDocumentError("Aucun chunk exploitable n'a été généré.")
 
     if embed_fn is None:
         from app.services.embeddings import embed_passages
@@ -138,9 +122,7 @@ def ingest_document(
             db.flush()
         except IntegrityError as exc:
             db.rollback()
-            raise DuplicateDocumentError(
-                f"Ce document existe déjà : {filename}"
-            ) from exc
+            raise DuplicateDocumentError(f"Ce document existe déjà : {filename}") from exc
 
         for start in range(0, len(drafts), 32):
             batch = drafts[start : start + 32]
@@ -149,9 +131,7 @@ def ingest_document(
             embeddings = embed_fn(contents)
 
             if len(embeddings) != len(batch):
-                raise ValueError(
-                    "Le nombre de vecteurs ne correspond pas au nombre de chunks."
-                )
+                raise ValueError("Le nombre de vecteurs ne correspond pas au nombre de chunks.")
 
             db_chunks = []
 

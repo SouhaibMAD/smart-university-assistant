@@ -2,6 +2,7 @@
 
 Périmètre : Yassine (feature/api-auth-n8n).
 """
+
 import secrets
 
 from fastapi import Depends, Header, HTTPException, status

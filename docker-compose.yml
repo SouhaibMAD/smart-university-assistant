@@ -28,6 +28,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - ./pyproject.toml:/app/pyproject.toml:ro
       - ./data:/data
       - ./scripts:/scripts
       - ./evaluation:/evaluation

@@ -2,6 +2,7 @@
 
 Propriété du tech lead. NE PAS MODIFIER sans accord.
 """
+
 from datetime import datetime
 from typing import Literal
 

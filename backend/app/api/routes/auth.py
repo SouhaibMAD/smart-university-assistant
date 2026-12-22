@@ -1,4 +1,5 @@
 """Routes /auth — périmètre : Yassine (feature/api-auth-n8n)."""
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -57,9 +58,7 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
 )
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
     user = crud.get_user_by_username(db, payload.username)
-    password_ok = verify_password(
-        payload.password, user.password_hash if user else _DUMMY_HASH
-    )
+    password_ok = verify_password(payload.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not password_ok:
         # Même message dans les deux cas : pas de fuite d'information.
         raise HTTPException(

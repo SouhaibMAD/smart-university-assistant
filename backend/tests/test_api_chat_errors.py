@@ -1,4 +1,5 @@
 """Erreurs de /chat : le 503 ne doit jamais divulguer le détail de l'exception."""
+
 import pytest
 
 from app.services.llm import LLMError

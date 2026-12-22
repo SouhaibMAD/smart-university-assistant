@@ -1,3 +1,4 @@
+
 # Pipeline CI/CD du TP intégrateur MLOps, adapté au Smart University Assistant (RAG).
 #
 #   quality ──┐
@@ -5,8 +6,9 @@
 #   tests ────┘   (Quality Gate)                                                  + smoke tests
 #
 # Jobs présents : quality, tests, sonarqube, evaluation, performance, package, deploy (deploy.yml).
-# Chaque job ne démarre que si ceux dont il dépend (needs) ont réussi : une validation qui
-# échoue bloque toute la suite, donc le déploiement.
+# Chaque job ne démarre que si les jobs dont il dépend (needs) ont réussi.
+# Une validation qui échoue bloque toute la suite, donc le déploiement.
+
 name: CI-CD MLOps
 
 on:
@@ -45,11 +47,16 @@ jobs:
           python-version: "3.11"
 
       - name: Installer les outils
-        run: pip install "ruff>=0.6"
+        run: pip install -r backend/requirements-dev.txt
 
       - name: Ruff
         run: ruff check .
-      # Black (black --check .) et Bandit : ajoutés avec la PR #7, après le commit de formatage.
+
+      - name: Black
+        run: black --check .
+
+      - name: Bandit
+        run: bandit -r backend/app
 
   # ======================================================== JOB 2 : TESTS UNITAIRES
   tests:
@@ -116,7 +123,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # historique complet : Sonar distingue le nouveau code de l'ancien
+          fetch-depth: 0
 
       - name: Récupérer les rapports de tests
         uses: actions/download-artifact@v4
@@ -347,7 +354,7 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       image: ${{ needs.package.outputs.image }}
-    secrets: inherit   # AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID
+    secrets: inherit
     permissions:
       id-token: write
       contents: read

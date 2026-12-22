@@ -85,6 +85,7 @@ def delete_document(db: Session, document_id: int) -> bool:
     db.commit()
     return True
 
+
 def add_chunks(
     db: Session,
     document_id: int,
@@ -108,7 +109,6 @@ def add_chunks(
         db.refresh(chunk)
 
     return db_chunks
-
 
 
 def create_conversation(
@@ -156,7 +156,6 @@ def delete_conversation(db: Session, conversation_id: int) -> bool:
     return True
 
 
-
 def add_message(
     db: Session,
     conversation_id: int,
@@ -190,8 +189,6 @@ def list_messages(
         .order_by(Message.created_at, Message.id)
     )
     return list(db.scalars(statement).all())
-
-
 
 
 def list_unanswered_questions(
@@ -237,7 +234,7 @@ def list_unanswered_questions(
                 ),
                 earlier_than_next,
             )
-            .correlate(Message, next_assistant) 
+            .correlate(Message, next_assistant)
             .exists(),
         )
         .correlate(Message)

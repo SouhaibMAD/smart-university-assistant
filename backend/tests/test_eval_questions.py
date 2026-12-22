@@ -3,6 +3,7 @@
 Preuve que « les pages sont vérifiées » : chaque expected_answer est cherchée dans le texte
 du document (pour le PDF : sur la page expected_page, extraite avec PyMuPDF) après normalisation.
 """
+
 import json
 import re
 import sys

@@ -175,14 +175,14 @@ def test_llm_error_on_existing_conversation_adds_no_assistant_message(monkeypatc
 
     with SessionLocal() as db:
         total = db.scalar(
-            select(func.count()).select_from(Message).where(
-                Message.conversation_id == conversation_id
-            )
+            select(func.count())
+            .select_from(Message)
+            .where(Message.conversation_id == conversation_id)
         )
         assistants = db.scalar(
-            select(func.count()).select_from(Message).where(
-                Message.conversation_id == conversation_id, Message.role == "assistant"
-            )
+            select(func.count())
+            .select_from(Message)
+            .where(Message.conversation_id == conversation_id, Message.role == "assistant")
         )
     assert (total, assistants) == (2, 1)  # seul l'échange réussi est conservé
 

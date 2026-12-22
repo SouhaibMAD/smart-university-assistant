@@ -5,6 +5,7 @@ EVAL_RESULTS_DIR (par défaut /evaluation/results, monté en lecture seule dans 
 Aucun appel à l'API et pas de garde de connexion (décision du tech lead) : la page doit rester
 consultable même si le backend est arrêté. Aucun chiffre n'est écrit en dur dans ce fichier.
 """
+
 import json
 import os
 from pathlib import Path
@@ -20,9 +21,18 @@ FAILED_EXAMPLES = 10
 NOT_RUN = "Lancer l'évaluation d'abord."
 SUMMARY_REQUIRED = {"config_id", "hit5_strict", "hit5_doc", "mrr_strict", "complete"}
 RATE_COLUMNS = (
-    "hit1_strict", "hit3_strict", "hit5_strict", "hit1_doc", "hit3_doc", "hit5_doc",
-    "correct_refusal_rate", "false_refusal_rate", "gate_correct_refusal_rate",
-    "gate_false_refusal_rate", "faithful_rate", "correct_rate",
+    "hit1_strict",
+    "hit3_strict",
+    "hit5_strict",
+    "hit1_doc",
+    "hit3_doc",
+    "hit5_doc",
+    "correct_refusal_rate",
+    "false_refusal_rate",
+    "gate_correct_refusal_rate",
+    "gate_false_refusal_rate",
+    "faithful_rate",
+    "correct_rate",
 )
 COLUMN_LABELS = {
     "config_id": "Configuration",
@@ -99,11 +109,13 @@ def show_comparison(summary: pd.DataFrame) -> None:
         for c in RATE_COLUMNS
         if c in table.columns
     }
-    config.update({
-        COLUMN_LABELS[c]: st.column_config.NumberColumn(format="%.3f")
-        for c in ("mrr_strict", "mrr_doc")
-        if c in table.columns
-    })
+    config.update(
+        {
+            COLUMN_LABELS[c]: st.column_config.NumberColumn(format="%.3f")
+            for c in ("mrr_strict", "mrr_doc")
+            if c in table.columns
+        }
+    )
     st.dataframe(table.rename(columns=COLUMN_LABELS), column_config=config, hide_index=True)
     st.caption(
         "Hit@k et MRR : sur les 10 premiers passages renvoyés sans seuil, pour les questions avec "
@@ -135,8 +147,10 @@ def show_key_metrics(row: pd.Series) -> None:
         second.metric("Seuil seul : avec réponse arrêtées", percent(gate_ko))
     if pd.notna(row.get("n_manual_review")):
         first, second, _, _ = st.columns(4)
-        first.metric(f"Fidélité ({int(row['n_manual_review'])} réponses annotées)",
-                     percent(row["faithful_rate"]))
+        first.metric(
+            f"Fidélité ({int(row['n_manual_review'])} réponses annotées)",
+            percent(row["faithful_rate"]),
+        )
         second.metric("Exactitude", percent(row["correct_rate"]))
     if not bool(row["complete"]):
         st.warning("Configuration incomplète : des questions manquent ou sont en erreur.")
@@ -153,10 +167,22 @@ def show_failures(config_id: str) -> None:
     if failed.empty:
         st.success("Aucune question échouée pour cette configuration.")
         return
-    st.caption(f"{len(failed)} question(s) échouée(s) sur {len(results)} ; "
-               f"les {min(FAILED_EXAMPLES, len(failed))} premières :")
-    columns = ["id", "question", "outcome", "refusal_cause", "rank_strict", "rank_doc",
-               "expected_document", "expected_page", "top1_document", "top1_page"]
+    st.caption(
+        f"{len(failed)} question(s) échouée(s) sur {len(results)} ; "
+        f"les {min(FAILED_EXAMPLES, len(failed))} premières :"
+    )
+    columns = [
+        "id",
+        "question",
+        "outcome",
+        "refusal_cause",
+        "rank_strict",
+        "rank_doc",
+        "expected_document",
+        "expected_page",
+        "top1_document",
+        "top1_page",
+    ]
     shown = failed[[c for c in columns if c in failed.columns]].head(FAILED_EXAMPLES).copy()
     shown["outcome"] = shown["outcome"].map(lambda o: OUTCOME_LABELS.get(o, o))
     st.dataframe(shown, hide_index=True)

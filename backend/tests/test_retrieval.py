@@ -40,7 +40,10 @@ def corpus():
             Chunk(document_id=doc.id, chunk_index=0, page=1, content="A", embedding=unit((0, 1.0))),
             Chunk(document_id=doc.id, chunk_index=1, page=2, content="B", embedding=unit((1, 1.0))),
             Chunk(
-                document_id=doc.id, chunk_index=2, page=3, content="C",
+                document_id=doc.id,
+                chunk_index=2,
+                page=3,
+                content="C",
                 embedding=unit((0, 1.0), (1, 1.0)),
             ),
         ]

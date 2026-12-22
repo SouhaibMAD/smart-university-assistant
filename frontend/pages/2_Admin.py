@@ -3,6 +3,7 @@
 Périmètre : Hafsa (feature/streamlit-ui).
 Réservée au rôle `admin` (le serveur refuse de toute façon les autres rôles par un 403).
 """
+
 from datetime import datetime
 
 import pandas as pd

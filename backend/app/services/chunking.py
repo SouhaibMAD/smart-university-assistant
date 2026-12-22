@@ -40,9 +40,7 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
 
             for word in sentence.split():
                 if len(word) > chunk_size:
-                    raise ValueError(
-                        f"A word exceeds chunk_size ({chunk_size} characters)"
-                    )
+                    raise ValueError(f"A word exceeds chunk_size ({chunk_size} characters)")
                 units.append(word)
 
     chunks = []

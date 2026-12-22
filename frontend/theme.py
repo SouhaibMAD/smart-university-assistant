@@ -3,6 +3,7 @@
 Appelé en tête de chaque page : `theme.apply(titre, sous_titre)`. Les couleurs de base sont dans
 .streamlit/config.toml ; ce module ajoute un bandeau d'en-tête et quelques règles CSS.
 """
+
 import streamlit as st
 
 GREEN = "#00843D"

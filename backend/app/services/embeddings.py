@@ -7,6 +7,7 @@ Contrat :
 - embed_query(text)     -> vecteur normalisé (requête)
 Les modèles e5 exigent les préfixes "passage: " et "query: ".
 """
+
 from functools import lru_cache
 
 from app.core.config import get_settings
