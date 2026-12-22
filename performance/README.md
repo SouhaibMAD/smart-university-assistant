@@ -79,18 +79,37 @@ Le script `check_results.py` lit `results.jtl`, calcule le taux d'erreur et le P
 
 ## Automatisation dans GitHub Actions (partie 7 du TP)
 
-Le fichier `.github/workflows/performance.yml` correspond au job `performance` du TP, adapté au projet :
+Les tests de performance sont le job `performance` du pipeline principal `.github/workflows/ci-cd.yml` (« CI-CD MLOps ») :
+
+```
+quality ──┐
+          ├──► evaluation (RAGAS) ──► performance ──► deploy
+tests ────┘
+```
+
+Le job a `needs: evaluation` : il ne démarre que si la validation RAGAS a réussi. S'il échoue, le déploiement (branché après lui) ne démarre pas.
+
+Étapes du job :
 
 1. Démarre PostgreSQL et l'API avec Docker Compose (sans clé Groq : la charge n'appelle pas le LLM).
 2. Attend que `/health/db` réponde, puis ingère les documents de `data/raw`.
 3. Préchauffe l'API avec une question, pour charger le modèle d'embeddings avant la mesure.
 4. Installe JMeter, lance `test_plan.jmx`, puis `check_results.py`.
-5. Sauvegarde `results.jtl`, le rapport HTML et les journaux de l'API comme artefacts.
+5. Sauvegarde `results.jtl`, le rapport HTML et les journaux de l'API dans l'artefact `performance-reports`.
 
-Il se déclenche à chaque Pull Request vers `develop` ou `main`, ou à la main dans l'onglet **Actions → Performance → Run workflow** (nombre d'utilisateurs et de boucles modifiables).
+Il tourne à chaque Pull Request vers `develop` ou `main`, à chaque push sur `main`, et à la main dans l'onglet **Actions → CI-CD MLOps → Run workflow**, avec trois paramètres :
+
+| Paramètre | Défaut | Rôle |
+|---|---|---|
+| `users` | 20 | Nombre d'utilisateurs virtuels |
+| `loops` | 10 | Nombre de boucles par utilisateur |
+| `p95_override_ms` | vide | Seuil P95 forcé pour toutes les routes (partie 11), vide = seuils normaux |
+
 Si `check_results.py` échoue, le job échoue : la Pull Request est marquée en rouge et la version n'est pas validée.
 
-Les temps mesurés dans GitHub Actions sont proches de ceux du codespace (P95 de `/chat` : 1 035 ms contre 1 178 ms) : les résultats sont reproductibles d'une machine à l'autre. Si le job échoue un jour sur une machine plus lente, on peut baisser la charge (par exemple 10 utilisateurs) dans le workflow.
+L'ancien workflow séparé `performance.yml` a été supprimé, pour que chaque Pull Request ne lance pas Docker et JMeter deux fois.
+
+Les temps mesurés dans GitHub Actions sont proches de ceux du codespace (P95 de `/chat` : 1 035 ms contre 1 178 ms) : les résultats sont reproductibles d'une machine à l'autre. Si le job échoue un jour sur une machine plus lente, on peut baisser la charge (par exemple `users = 10`) avec Run workflow.
 
 ## Expérimentations (partie 11 du TP)
 
@@ -100,7 +119,7 @@ Les temps mesurés dans GitHub Actions sont proches de ceux du codespace (P95 de
 | 2 | Retour aux seuils normaux | OK, code de sortie 0 | OK sur les 5 routes, code de sortie 0 ✅ |
 | 3 | API arrêtée (`docker compose stop backend`), 5 utilisateurs × 2 boucles | Taux d'erreur > 1 %, ÉCHEC | 45/45 requêtes en erreur (100 %), ÉCHEC, code de sortie 1 ✅ |
 | 4 | Charge augmentée à 50 utilisateurs × 10 boucles | P95 en hausse, éventuel ÉCHEC | 2 050 requêtes, 0 % d'erreur, débit plafonné à environ 45 req/s. P95 entre 1,7 et 2,5 s : 4 routes au-dessus de leur seuil, ÉCHEC, code de sortie 1 ✅ |
-| 5 | Pipeline GitHub Actions (Pull Request dans le fork) | Job « Performance » vert | Job réussi en 4 min 48 s, 820 requêtes, 0 % d'erreur, P95 `/chat` = 1 035 ms ✅ |
+| 5 | Pipeline GitHub Actions (Pull Request dans le fork, ancien `performance.yml`) | Job « Performance » vert | Job réussi en 4 min 48 s, 820 requêtes, 0 % d'erreur, P95 `/chat` = 1 035 ms ✅ |
 
 **Conclusion de l'expérimentation 4 :** sur 4 cœurs, l'application tient 20 utilisateurs simultanés dans les seuils. À 50 utilisateurs, elle reste stable (aucune erreur), mais le serveur est saturé : le débit plafonne à environ 45 req/s et les requêtes attendent derrière les calculs d'embeddings de `/chat`. Pour monter en charge, il faudrait plus de processeurs ou plusieurs instances du backend.
 

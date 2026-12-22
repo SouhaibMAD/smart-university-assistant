@@ -18,6 +18,8 @@ services:
 
   backend:
     build: ./backend
+    # --reload réservé au développement (le Dockerfile de production n'en a pas)
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     env_file: .env
     depends_on:
       db:
