@@ -29,7 +29,9 @@ Windows (PowerShell). Ne jamais mettre de secret dans le dépôt : mots de passe
 3. **Syntaxe de la CLI 2.9x.** Les sous-commandes PostgreSQL ont changé :
    `db create -s <serveur> -n <base>` (et non `-d`), `firewall-rule create -s <serveur> -n <règle>`
    (et non `-n <serveur> --rule-name`).
-4. **Le plan F1 gratuit ne suffit pas** (1 Go de RAM, 60 min de CPU/jour) pour torch + e5-base.
+4. **Nouveau format du subject OIDC.** GitHub envoie `repo:<owner>@<id>/<repo>@<id>:environment:production` :
+   l'identifiant fédéré doit avoir ce format (voir l'étape 6), sinon erreur `AADSTS700213`.
+5. **Le plan F1 gratuit ne suffit pas** (1 Go de RAM, 60 min de CPU/jour) pour torch + e5-base.
 
 ## 0. Compte et connexion
 
@@ -124,6 +126,12 @@ az role assignment create --assignee $APPID --role Contributor --scope "/subscri
 #            "subject":"repo:SouhaibMAD/smart-university-assistant:environment:production",
 #            "audiences":["api://AzureADTokenExchange"]}
 az ad app federated-credential create --id $APPID --parameters "@fc.json"
+# Second identifiant fédéré, au nouveau format (identifiants numériques du propriétaire et du dépôt) :
+# fc2.json : {"name":"github-production-immutable","issuer":"https://token.actions.githubusercontent.com",
+#             "subject":"repo:SouhaibMAD@205559982/smart-university-assistant@1450567092:environment:production",
+#             "audiences":["api://AzureADTokenExchange"]}
+az ad app federated-credential create --id $APPID --parameters "@fc2.json"
+az ad app federated-credential list --id $APPID --query "[].subject" -o tsv   # doit lister les deux formats
 ```
 
 **Variante B (si la variante A est refusée) : identité managée**
@@ -133,12 +141,29 @@ az identity create -g $RG -n id-sua-github
 az identity federated-credential create -g $RG --identity-name id-sua-github -n github-production `
   --issuer https://token.actions.githubusercontent.com `
   --subject repo:SouhaibMAD/smart-university-assistant:environment:production --audiences api://AzureADTokenExchange
+# Second identifiant fédéré, au nouveau format :
+az identity federated-credential create -g $RG --identity-name id-sua-github -n github-production-immutable `
+  --issuer https://token.actions.githubusercontent.com `
+  --subject "repo:SouhaibMAD@205559982/smart-university-assistant@1450567092:environment:production" `
+  --audiences api://AzureADTokenExchange
 # AZURE_CLIENT_ID = clientId de l'identité ; même rôle Contributor sur le groupe de ressources
 ```
 
-Le `subject` vise l'**environnement GitHub `production`** (utilisé par `deploy.yml`). Dans GitHub → Settings :
+Le `subject` vise l'**environnement GitHub `production`** (utilisé par `deploy.yml`). GitHub l'envoie désormais
+avec les identifiants numériques du propriétaire et du dépôt :
 
-- **Environments** : créer `production`.
+```
+repo:SouhaibMAD@205559982/smart-university-assistant@1450567092:environment:production
+```
+
+Avec seulement l'ancien format (`repo:SouhaibMAD/smart-university-assistant:environment:production`), la connexion
+échoue avec `AADSTS700213: No matching federated identity record`. Les deux identifiants fédérés sont donc
+enregistrés : le nouveau pour GitHub aujourd'hui, l'ancien par sécurité. Le message d'erreur
+`AADSTS700213` affiche le subject exact reçu : c'est celui-là qu'il faut enregistrer.
+
+Dans GitHub → Settings :
+
+- **Environments** : créer `production` et y autoriser la branche `main` (sans branche autorisée, tout déploiement est bloqué).
 - **Secrets (Actions)** : `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` (identifiants, pas des mots de passe).
 - **Variables (Actions)** : `AZURE_WEBAPP_NAME` = `sua-api-zdlse`,
   `AZURE_WEBAPP_URL` = `https://sua-api-zdlse.azurewebsites.net` (**sans `/` final**).
@@ -162,11 +187,26 @@ az postgres flexible-server stop -g rg-sua-mlops -n sua-pg-vmnxa-denm   # redém
 # et "start" à la place de "stop" pour relancer
 ```
 
+**Attention :** `az webapp stop` arrête l'application, **pas la facturation**. Le plan App Service (`plan-sua`, B2)
+est facturé tant qu'il existe, même si l'application est arrêtée. Pour ne plus payer, il faut supprimer le plan
+(`az appservice plan delete -g rg-sua-mlops -n plan-sua`) ou tout le groupe. À l'inverse, `az postgres flexible-server stop`
+arrête bien la facturation du calcul de la base (le stockage reste facturé).
+
 En fin de projet, tout supprimer : `az group delete -n rg-sua-mlops`.
 
 ## Suivi des coûts
 
-| Date | Ressource | Prix vérifié | Crédit restant |
-|---|---|---|---|
-| 20/12/2026 | PostgreSQL B1ms (denmarkeast) | | |
-| 20/12/2026 | App Service B2 (denmarkeast) | | |
+Relevé du 22/12/2026 (portail Azure : Cost Management → Analyse des coûts, et Education → Vue d'ensemble).
+Azure publie les coûts avec 24 à 48 h de retard.
+
+| Ressource | Coût réel (20 au 22/12/2026) | Coût mensuel attendu |
+|---|---|---|
+| App Service B2 Linux (`plan-sua`, denmarkeast) | 1,40 $ | ≈ 26 $ (≈ 0,85 $/jour observé en pleine journée) |
+| PostgreSQL Flexible Server B1ms, 32 Go (`sua-pg-vmnxa-denm`) | 0,00 $ | 0 $ tant que l'offre gratuite s'applique (750 h/mois de B1ms incluses), sinon ≈ 13–16 $ |
+| Bande passante | 0,00 $ | négligeable |
+| Autres coûts non ventilés par le portail (hors groupe `rg-sua-mlops`) | 0,08 $ | négligeable |
+| **Total** | **1,48 $** | **≈ 26 $** |
+
+**Crédit Azure for Students : 99 $ sur 100 $ disponibles**, expiration le 20/12/2027.
+Le plan App Service est facturé tant qu'il existe, même arrêté (`az webapp stop`) : pour arrêter la facturation, il
+faut supprimer le plan, ou tout le groupe en fin de projet (`az group delete -n rg-sua-mlops`).
