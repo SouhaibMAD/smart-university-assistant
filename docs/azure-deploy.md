@@ -141,6 +141,11 @@ az identity create -g $RG -n id-sua-github
 az identity federated-credential create -g $RG --identity-name id-sua-github -n github-production `
   --issuer https://token.actions.githubusercontent.com `
   --subject repo:SouhaibMAD/smart-university-assistant:environment:production --audiences api://AzureADTokenExchange
+# Second identifiant fédéré, au nouveau format :
+az identity federated-credential create -g $RG --identity-name id-sua-github -n github-production-immutable `
+  --issuer https://token.actions.githubusercontent.com `
+  --subject "repo:SouhaibMAD@205559982/smart-university-assistant@1450567092:environment:production" `
+  --audiences api://AzureADTokenExchange
 # AZURE_CLIENT_ID = clientId de l'identité ; même rôle Contributor sur le groupe de ressources
 ```
 
@@ -182,6 +187,11 @@ az postgres flexible-server stop -g rg-sua-mlops -n sua-pg-vmnxa-denm   # redém
 # et "start" à la place de "stop" pour relancer
 ```
 
+**Attention :** `az webapp stop` arrête l'application, **pas la facturation**. Le plan App Service (`plan-sua`, B2)
+est facturé tant qu'il existe, même si l'application est arrêtée. Pour ne plus payer, il faut supprimer le plan
+(`az appservice plan delete -g rg-sua-mlops -n plan-sua`) ou tout le groupe. À l'inverse, `az postgres flexible-server stop`
+arrête bien la facturation du calcul de la base (le stockage reste facturé).
+
 En fin de projet, tout supprimer : `az group delete -n rg-sua-mlops`.
 
 ## Suivi des coûts
@@ -194,6 +204,7 @@ Azure publie les coûts avec 24 à 48 h de retard.
 | App Service B2 Linux (`plan-sua`, denmarkeast) | 1,40 $ | ≈ 26 $ (≈ 0,85 $/jour observé en pleine journée) |
 | PostgreSQL Flexible Server B1ms, 32 Go (`sua-pg-vmnxa-denm`) | 0,00 $ | 0 $ tant que l'offre gratuite s'applique (750 h/mois de B1ms incluses), sinon ≈ 13–16 $ |
 | Bande passante | 0,00 $ | négligeable |
+| Autres coûts non ventilés par le portail (hors groupe `rg-sua-mlops`) | 0,08 $ | négligeable |
 | **Total** | **1,48 $** | **≈ 26 $** |
 
 **Crédit Azure for Students : 99 $ sur 100 $ disponibles**, expiration le 20/12/2027.
