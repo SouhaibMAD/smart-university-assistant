@@ -137,6 +137,8 @@ jobs:
   evaluation:
     needs: sonarqube
     runs-on: ubuntu-latest
+    env:
+      RAGAS_MIN_RECALL: "1.01"
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
