@@ -73,8 +73,11 @@ Détails : [docs/architecture.md](docs/architecture.md) · évaluation : [docs/e
 | IA | Embeddings locaux `intfloat/multilingual-e5-base` (sentence-transformers) ; LLM `qwen/qwen3.8-27b` via l'API Groq |
 | Documents | PyMuPDF (extraction PDF page par page) |
 | Automatisation | n8n (workflows versionnés dans `n8n/workflows/`) |
-| Qualité | pytest, ruff, GitHub Actions (lint + tests à chaque PR) |
-| Exécution | Docker Compose |
+| Qualité | Pytest, Ruff, Black, Bandit, SonarQube Cloud |
+| Évaluation et charge | RAGAS, Apache JMeter |
+| CI/CD | GitHub Actions, GitHub Container Registry (GHCR) |
+| Exécution | Docker Compose (local), Azure App Service + Azure Database for PostgreSQL (production) |
+| Monitoring | Prometheus, Grafana |
 
 ## Installation
 
@@ -109,6 +112,7 @@ Tests et qualité :
 docker compose exec backend pytest -q -m "not slow"         # tests rapides (sans LLM)
 docker compose exec backend pytest -q -m "slow and llm"     # tests réels (clé Groq requise)
 ruff check .
+black --check .
 ```
 
 Évaluation (base dédiée `sua_eval`, la base de l'application n'est jamais modifiée) :
@@ -118,6 +122,45 @@ docker compose exec backend python -m evaluation.run_eval --all        # plan d'
 docker compose exec backend python -m evaluation.run_eval --followups  # conversations à 2 tours
 docker compose exec backend python -m evaluation.run_eval --report     # régénère tableaux et graphiques
 ```
+
+## Chaîne MLOps (CI/CD, déploiement, monitoring)
+
+Chaque push sur `main` lance le pipeline [`ci-cd.yml`](.github/workflows/ci-cd.yml). Une validation
+qui échoue bloque toute la suite, donc le déploiement.
+
+```
+quality ──┐
+          ├─► sonarqube ─► evaluation ─► performance ─► package ─► deploy ─► smoke tests
+tests ────┘
+```
+
+| Étape | Outils | Ce qui est vérifié |
+|---|---|---|
+| `quality` | Ruff, Black, Bandit | Règles de code, formatage, sécurité |
+| `tests` | Pytest, PostgreSQL + pgvector | Tests et rapport de couverture |
+| `sonarqube` | SonarQube Cloud | Quality Gate (dont couverture du nouveau code ≥ 80 %) |
+| `evaluation` | RAGAS, sans LLM juge | Rappel du contexte ≥ 0,85, précision ≥ 0,25, aucun faux refus par le seuil |
+| `performance` | Apache JMeter | 20 utilisateurs, erreurs ≤ 1 %, P95 par route (`/chat` ≤ 3 s) |
+| `package` | Docker, GHCR | Image du backend taguée avec le SHA du commit (`main` seulement) |
+| `deploy` | Azure App Service, OIDC | Déploiement sans mot de passe stocké, puis smoke tests (`main` seulement) |
+
+Un RAG n'a pas de modèle à entraîner : l'entraînement continu est remplacé par la ré-évaluation de la
+configuration de recherche (taille des chunks, `top_k`, seuil). Elle est validée avant tout déploiement.
+
+**Production** : API sur Azure ([documentation Swagger](https://sua-api-zdlse.azurewebsites.net/docs)),
+avec Azure Database for PostgreSQL.
+
+**Monitoring** : l'API expose `/metrics`, Prometheus la relève toutes les 15 s et Grafana affiche le tableau
+de bord « SUA – Production Monitoring » avec 3 alertes (API indisponible, P95 de `/chat` > 3 s,
+erreurs 5xx > 5 %).
+
+```bash
+cd monitoring
+docker compose up -d        # Prometheus : http://localhost:9090, Grafana : http://localhost:3000
+```
+
+Détails : [déploiement Azure](docs/azure-deploy.md) · [performances](performance/README.md) ·
+[monitoring](monitoring/README.md) · [évaluation RAGAS](docs/evaluation.md).
 
 ## Résultats
 
@@ -145,7 +188,10 @@ backend/      API FastAPI, services RAG (ingestion, chunking, embeddings, retrie
 frontend/     Interface Streamlit (accueil, chat, administration, évaluation)
 evaluation/   Script d'évaluation, métriques, graphiques, résultats
 data/         Corpus (data/raw) et jeux de questions (data/eval)
+performance/  Plan de charge JMeter et validation automatique
+monitoring/   Prometheus, Grafana (tableau de bord, alertes)
 n8n/          Workflows d'automatisation
 scripts/      Initialisation de la base, ingestion, compte admin, calibrage du seuil
-docs/         Architecture, évaluation, captures
+docs/         Architecture, évaluation, déploiement Azure, captures
+.github/      Pipeline CI/CD et déploiement (GitHub Actions)
 ```

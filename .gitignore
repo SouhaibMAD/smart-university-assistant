@@ -9,6 +9,8 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .coverage
+coverage.xml
+pytest-report.xml
 htmlcov/
 
 # IDE / OS
@@ -27,3 +29,7 @@ data/inbox/*
 results*.jtl
 jmeter-report/
 jmeter.log
+api.log
+
+# Paquet de déploiement
+release/
