@@ -277,7 +277,10 @@ jobs:
 
       - name: Installer JMeter
         run: |
-          curl -fSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz -o jmeter.tgz
+          # Serveur principal d'Apache (rapide), puis archive (lente) si la version n'y est plus.
+          F=apache-jmeter-5.6.3.tgz
+          curl -fSL --connect-timeout 20 --max-time 180 "https://dlcdn.apache.org/jmeter/binaries/$F" -o jmeter.tgz \
+            || curl -fSL "https://archive.apache.org/dist/jmeter/binaries/$F" -o jmeter.tgz
           tar -xzf jmeter.tgz
 
       - name: Lancer JMeter
