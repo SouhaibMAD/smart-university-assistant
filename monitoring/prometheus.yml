@@ -2,12 +2,14 @@ global:
   scrape_interval: 15s
 
 scrape_configs:
-  # API en local. Pour Azure : ajouter "scheme: https" et remplacer la cible
-  # par "<app>.azurewebsites.net" (sans https://).
+  # API de production sur Azure App Service. Le nom du job (sua-api) est utilisé
+  # par le tableau de bord et les alertes : ne pas le changer.
+  # Pour surveiller l'API locale à la place : voir prometheus.local.yml.
   - job_name: sua-api
+    scheme: https
     metrics_path: /metrics
     static_configs:
-      - targets: ["host.docker.internal:8000"]
+      - targets: ["sua-api-zdlse.azurewebsites.net"]
 
   # Cible de contrôle : permet de tester la chaîne sans l'API.
   - job_name: prometheus

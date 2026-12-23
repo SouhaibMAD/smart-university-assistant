@@ -1,0 +1,14 @@
+# Variante locale de prometheus.yml : même job "sua-api", mais vers l'API lancée avec
+# Docker Compose à la racine du dépôt (port 8000). Utilisée par docker-compose.local.yml.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: sua-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
